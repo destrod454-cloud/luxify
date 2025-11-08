@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luxify - Clothes</title>
+<style>
+:root {
+  --primary: #6d28d9;
+  --accent: #8b5cf6;
+  --gold: #fbbf24;
+  --text: #0f172a;
+  --bg: #f9f9fb;
+  --radius: 16px;
+  --shadow: 0 8px 20px rgba(0,0,0,0.08);
+  --transition: all 0.3s ease;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Spinner Overlay */
+.spinner-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(255,255,255,0.96);
+  z-index: 3000;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+.spinner {
+  border: 5px solid #e0e0e0;
+  border-top: 5px solid var(--accent);
+  border-radius: 50%;
+  width: 70px;
+  height: 70px;
+  animation: spin 1s linear infinite;
+}
+.spinner-text {
+  margin-top: 20px;
+  font-weight: 600;
+  color: var(--primary);
+  font-size: 1.2rem;
+  animation: fade 1.5s infinite alternate;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fade { from { opacity: 0.5; } to { opacity: 1; } }
+
+/* Header */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 50px;
+  background: rgba(109,40,217,0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  flex-wrap: wrap;
+  gap: 15px;
+  transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+header.scrolled {
+  background: rgba(109,40,217,0.9);
+  box-shadow: 0 6px 25px rgba(0,0,0,0.2);
+}
+
+.logo {
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  color: #fff; /* Changed to plain white */
+  transition: transform 0.3s ease;
+}
+.logo:hover { transform: scale(1.07); }
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+nav a, nav button {
+  color: #fff;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  transition: var(--transition);
+  border: none; /* Removed black border */
+}
+nav a:hover, nav button:hover {
+  background: rgba(255,255,255,0.15);
+  transform: translateY(-2px);
+}
+
+/* Dropdown */
+.nav-item { position: relative; }
+.dropdown-content {
+  display: none;
+  position: absolute;
+  top: 115%;
+  left: 0;
+  background: #fff;
+  color: var(--text);
+  min-width: 190px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  z-index: 2000;
+  transform: translateY(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: var(--transition);
+}
+.dropdown-content a {
+  padding: 12px 15px;
+  color: var(--text);
+  font-weight: 500;
+  display: block;
+  transition: var(--transition);
+}
+.dropdown-content a:hover {
+  background: rgba(109,40,217,0.1);
+  color: var(--primary);
+}
+.nav-item.dropdown:hover .dropdown-content {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Search Box */
+.search-box {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 30px;
+  padding: 6px 15px;
+  gap: 8px;
+  flex: 1;
+  max-width: 320px;
+  transition: var(--transition);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.search-box:hover {
+  background: rgba(255,255,255,0.35);
+}
+.search-box input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-size: 0.95rem;
+  width: 100%;
+}
+.search-box input::placeholder {
+  color: rgba(255,255,255,0.85);
+}
+
+/* Banner */
+.banner {
+  background: linear-gradient(rgba(109,40,217,0.3), rgba(109,40,217,0.3)), url(photo.jpeg) center/cover no-repeat;
+  padding: 90px 20px;
+  text-align: center;
+  color: #fff;
+  border-radius: 0 0 20px 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+.banner h1 {
+  font-size: 2.8rem;
+  margin-bottom: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+.banner p {
+  font-size: 1.15rem;
+  opacity: 0.95;
+  font-weight: 500;
+}
+
+/* Products Grid */
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
+  gap: 28px;
+  padding: 60px 25px;
+  animation: fadeIn 0.8s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.product-card {
+  background: #fff;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+  cursor: pointer;
+  position: relative;
+}
+.product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 25px rgba(109,40,217,0.15);
+}
+.product-card img {
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  background: #fafafa;
+  transition: transform 0.4s ease;
+}
+.product-card:hover img { transform: scale(1.05); }
+.product-info {
+  padding: 14px 12px;
+}
+.product-info h4 {
+  font-size: 1rem;
+  color: #111827;
+  margin-bottom: 5px;
+  font-weight: 600;
+  min-height: 40px;
+}
+.product-info p { margin: 4px 0; font-size: 0.9rem; }
+.product-info .extra {
+  color: var(--accent);
+  font-weight: 500;
+  font-size: 0.88rem;
+}
+.product-info .price {
+  color: var(--primary);
+  font-weight: 700;
+  margin-top: 4px;
+  font-size: 1rem;
+}
+.product-info button {
+  width: 100%;
+  margin-top: 12px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.product-info button:hover {
+  background: var(--accent);
+  transform: translateY(-2px);
+}
+
+/* Add-to-cart Animation */
+.cart-animation {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%,-50%) scale(0.8);
+  background: var(--primary);
+  color: #fff;
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-weight: bold;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.6s ease;
+}
+.cart-animation.show {
+  opacity: 1;
+  transform: translate(-50%,-100%) scale(1);
+}
+
+/* Footer */
+footer {
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  color: #fff;
+  text-align: center;
+  padding: 25px;
+  margin-top: 60px;
+  border-radius: 14px 14px 0 0;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+}
+
+/* Responsive */
+@media(max-width:768px){
+  header { flex-direction: column; padding:15px 25px; }
+  nav { flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .dropdown-content { position: static; box-shadow: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Spinner -->
+<div class="spinner-overlay" id="spinnerOverlay">
+  <div class="spinner"></div>
+  <div class="spinner-text">Logging out...</div>
+</div>
+
+<header>
+  <div class="logo">LUXiFY</div>
+
+  <div class="search-box">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+      stroke-width="2" stroke="white" width="18" height="18">
+      <path stroke-linecap="round" stroke-linejoin="round"
+        d="M21 21l-4.35-4.35M10 18a8 8 0 100-16 8 8 0 000 16z"/>
+    </svg>
+    <input type="text" id="search" placeholder="Search clothes...">
+  </div>
+
+  <nav>
+    <div class="nav-item"><a href="homepage.html">Home</a></div>
+    <div class="nav-item dropdown">
+      <a>Gadgets ▾</a>
+      <div class="dropdown-content">
+        <a href="gadgets.html">All Gadgets</a>
+        <a href="powerbank.html">Powerbanks</a>
+      </div>
+    </div>
+    <div class="nav-item dropdown">
+      <a>Clothes ▾</a>
+      <div class="dropdown-content">
+        <a href="clothes.html">All Clothes</a>
+        <a href="clothes-men.html">Men</a>
+        <a href="clothes-women.html">Women</a>
+      </div>
+    </div>
+    <button id="logoutBtn">Log Out</button>
+  </nav>
+</header>
+
+<section class="banner">
+  <h1>Clothes Collection</h1>
+  <p>Luxury fashion that fits your lifestyle</p>
+</section>
+
+<section class="products" id="productGrid"></section>
+
+<footer>
+  © 2025 Luxify. All Rights Reserved.
+</footer>
+
+<script>
+const productsData = [
+  { img:'IMG-20251020-WA0027.jpg', title:'Casual T-Shirt', price:'₦29,999' },
+  { img:'IMG-20251021-WA0075.jpg', title:'Blue Jeans Shirt', price:'₦45,999' },
+  { img:'IMG-20251019-WA0472.jpg', title:'Sweater', price:'₦18,999' },
+  { img:'IMG-20251018-WA0303.jpg', title:'Ice Chains', price:'₦250,000', extra:'With Bracelets' },
+  { img:'IMG-20251011-WA0004.jpg', title:'Plain Hoodie', price:'₦36,999', extra:'12 Units remaining' },
+  { img:'IMG-20251010-WA0123.jpg', title:'Baggy Trouser', price:'₦44,999', extra:'Fully Restocked!!' },
+  { img:'IMG-20251020-WA0002.jpg', title:'Designer Polo', price:'₦54,999', extra:'9 units remaining!!' },
+  { img:'IMG-20251018-WA0158.jpg', title:'Full Clothing', price:'₦74,999', extra:'Fully Restocked!!' }
+];
+
+const productGrid = document.getElementById('productGrid');
+let loopIndex = 0;
+const BATCH_SIZE = 2;
+
+function appendProduct(item) {
+  const card = document.createElement('div');
+  card.className = 'product-card';
+  card.setAttribute('data-title', item.title);
+  card.innerHTML = `
+    <img src="${item.img}" alt="${item.title}">
+    <div class="product-info">
+      <h4>${item.title}</h4>
+      ${item.extra ? `<p class="extra">${item.extra}</p>` : ''}
+      <p class="price">${item.price}</p>
+      <button>Add to Cart</button>
+    </div>
+    <div class="cart-animation">Added!</div>
+  `;
+  const btn = card.querySelector('button');
+  const anim = card.querySelector('.cart-animation');
+  btn.addEventListener('click', () => {
+    anim.classList.add('show');
+    setTimeout(() => anim.classList.remove('show'), 1000);
+  });
+  productGrid.appendChild(card);
+}
+
+productsData.forEach(p => appendProduct(p));
+
+function appendNextBatch() {
+  for (let i = 0; i < BATCH_SIZE; i++) {
+    const item = productsData[loopIndex % productsData.length];
+    appendProduct(item);
+    loopIndex++;
+  }
+}
+
+window.addEventListener('scroll', () => {
+  if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) {
+    appendNextBatch();
+  }
+});
+
+document.getElementById('search').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.product-card').forEach(card => {
+    const title = card.getAttribute('data-title').toLowerCase();
+    card.style.display = title.includes(q) ? 'flex' : 'none';
+  });
+});
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  const overlay = document.getElementById('spinnerOverlay');
+  overlay.style.display = 'flex';
+  setTimeout(() => window.location.href = 'front.html', 2500);
+});
+
+window.addEventListener('scroll', () => {
+  const header = document.querySelector('header');
+  header.classList.toggle('scrolled', window.scrollY > 30);
+});
+</script>
+</body>
+</html>

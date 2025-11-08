@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Luxify / Powerbanks</title>
+<style>
+  :root {
+    --primary:#5b21b6;
+    --accent:#7c3aed;
+    --muted:#f3f0ff;
+    --bg:#f8f8fc;
+    --text:#0f172a;
+    --glass: rgba(255,255,255,0.14);
+    --card-radius:18px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body {
+    font-family: "Inter", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height:1.5;
+    scroll-behavior:smooth;
+  }
+
+  ::-webkit-scrollbar{width:8px}
+  ::-webkit-scrollbar-thumb{background:var(--primary);border-radius:20px}
+
+  /* ---------- SPINNER OVERLAY ---------- */
+  .spinner-overlay {
+    display:none;
+    position:fixed;
+    inset:0;
+    background: rgba(255,255,255,0.94);
+    z-index:4000;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:18px;
+  }
+  .spinner {
+    width:72px;height:72px;border-radius:50%;
+    border:6px solid #e9e7ff;border-top-color:var(--accent);
+    animation:spin 0.95s linear infinite;
+    box-shadow:0 8px 30px rgba(91,33,182,0.08);
+  }
+  .spinner-text{color:var(--primary);font-weight:700;font-size:1.05rem}
+  @keyframes spin{ to { transform:rotate(360deg) } }
+
+  /* ---------- HEADER ---------- */
+  .header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 36px;
+    background:linear-gradient(90deg,var(--primary),var(--accent));
+    color:#fff;
+    position:sticky;
+    top:0;
+    z-index:2000;
+    box-shadow:0 6px 20px rgba(0,0,0,0.15);
+    backdrop-filter:blur(10px);
+  }
+
+  .logo {
+    font-size:1.6rem;
+    font-weight:800;
+    letter-spacing:0.6px;
+    cursor:pointer;
+  }
+
+  .header-center {
+    flex:1;display:flex;justify-content:center;
+  }
+
+  .search-bar {
+    display:flex;align-items:center;
+    background:rgba(255,255,255,0.18);
+    border-radius:999px;
+    padding:10px 16px;
+    gap:10px;
+    width:100%;
+    max-width:580px;
+    backdrop-filter:blur(6px);
+    transition:box-shadow .25s,transform .18s;
+  }
+
+  .search-bar:focus-within {
+    box-shadow:0 8px 25px rgba(124,58,237,0.25);
+    transform:translateY(-1px);
+  }
+
+  .search-bar svg{width:18px;height:18px;color:#fff;opacity:0.9}
+  .search-bar input{
+    border:none;background:transparent;color:#fff;
+    width:100%;font-size:0.96rem;outline:none;
+  }
+
+  .header-right {
+    display:flex;align-items:center;gap:16px;
+  }
+
+  .nav-link,.nav-button {
+    background:transparent;
+    border:none;
+    color:#fff;
+    font-weight:600;
+    padding:9px 12px;
+    border-radius:9px;
+    cursor:pointer;
+    text-decoration:none;
+    transition:background .2s ease;
+  }
+
+  .nav-link:hover,.nav-button:hover {
+    background:rgba(255,255,255,0.1);
+  }
+
+  /* ---------- DROPDOWN ---------- */
+  .nav-group{position:relative}
+  .dropdown {
+    position:absolute;top:110%;left:0;
+    background:#fff;
+    color:var(--text);
+    border-radius:12px;
+    box-shadow:0 12px 30px rgba(9,30,66,0.1);
+    display:none;flex-direction:column;
+    overflow:hidden;
+    min-width:220px;
+  }
+
+  .dropdown a {
+    padding:12px 16px;
+    color:var(--text);
+    text-decoration:none;
+    font-weight:600;
+    transition:background .2s;
+  }
+
+  .dropdown a:hover {
+    background:rgba(91,33,182,0.08);
+    color:var(--primary);
+  }
+
+  .nav-group:hover .dropdown {display:flex}
+
+  /* ---------- BANNER ---------- */
+  .banner {
+    position:relative;
+    background:url(Powerbank3.jpeg) center/cover no-repeat;
+    padding:90px 20px;
+    border-bottom-left-radius:28px;
+    border-bottom-right-radius:28px;
+    color:#fff;
+    text-align:center;
+    overflow:hidden;
+  }
+
+  .banner::after {
+    content:"";
+    position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(91,33,182,0.65),rgba(124,58,237,0.75));
+    z-index:0;
+  }
+
+  .banner .wrap {
+    position:relative;
+    z-index:1;
+    max-width:900px;
+    margin:auto;
+  }
+
+  .banner h1 {
+    font-size:2.6rem;
+    font-weight:800;
+    margin-bottom:10px;
+  }
+
+  .banner p {
+    font-size:1.08rem;
+    opacity:0.95;
+  }
+
+  /* ---------- GRID ---------- */
+  .container {
+    max-width:1200px;
+    margin:0 auto;
+    padding:40px 20px;
+  }
+
+  .products {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:26px;
+  }
+
+  /* ---------- PRODUCT CARD ---------- */
+  .product-card {
+    background:#fff;
+    border-radius:var(--card-radius);
+    box-shadow:0 8px 24px rgba(9,30,66,0.08);
+    transition:all .25s ease;
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    position:relative;
+  }
+
+  .product-card:hover {
+    transform:translateY(-8px);
+    box-shadow:0 16px 36px rgba(91,33,182,0.15);
+  }
+
+  .product-media {
+    height:220px;
+    border-radius:14px;
+    overflow:hidden;
+    margin-bottom:14px;
+    background:#f9f9f9;
+  }
+
+  .product-media img {
+    width:100%;height:100%;object-fit:cover;
+    transition:transform .4s ease;
+  }
+
+  .product-card:hover .product-media img {
+    transform:scale(1.07);
+  }
+
+  .product-title {
+    color:#4c1d95;
+    font-weight:700;
+    font-size:1.05rem;
+    margin-bottom:10px;
+    min-height:48px;
+  }
+
+  .product-meta {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:auto;
+  }
+
+  .price {
+    font-weight:800;
+    color:#1e293b;
+  }
+
+  .cta {
+    background:linear-gradient(90deg,var(--primary),var(--accent));
+    color:#fff;
+    padding:10px 18px;
+    border:none;
+    border-radius:10px;
+    font-weight:700;
+    cursor:pointer;
+    transition:all .25s;
+  }
+
+  .cta:hover {
+    transform:translateY(-2px);
+    box-shadow:0 8px 22px rgba(124,58,237,0.25);
+  }
+
+  .cart-animation {
+    position:absolute;
+    left:50%;
+    top:35%;
+    transform:translate(-50%,-50%) scale(0.9);
+    background:var(--accent);
+    color:#fff;
+    padding:8px 16px;
+    border-radius:20px;
+    font-weight:700;
+    opacity:0;
+    pointer-events:none;
+    transition:all .4s ease;
+  }
+
+  .cart-animation.show {
+    opacity:1;
+    transform:translate(-50%,-100%) scale(1);
+  }
+
+  /* ---------- BACK TO TOP ---------- */
+  .back-top {
+    position:fixed;
+    bottom:24px;
+    right:24px;
+    background:linear-gradient(90deg,var(--primary),var(--accent));
+    color:#fff;
+    width:46px;height:46px;
+    border:none;
+    border-radius:50%;
+    font-size:1.3rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    box-shadow:0 6px 18px rgba(124,58,237,0.3);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .3s ease;
+    z-index:3000;
+  }
+
+  .back-top.show {
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer {
+    background:linear-gradient(90deg,var(--primary),var(--accent));
+    color:#fff;
+    text-align:center;
+    padding:26px 20px;
+    margin-top:60px;
+    border-top-left-radius:20px;
+    border-top-right-radius:20px;
+    font-weight:500;
+  }
+
+  @media (max-width:880px){
+    .header {flex-wrap:wrap;padding:12px 18px}
+    .banner h1 {font-size:2rem}
+    .product-media {height:190px}
+  }
+</style>
+</head>
+<body>
+
+<div class="spinner-overlay" id="spinnerOverlay" role="dialog" aria-hidden="true">
+  <div class="spinner" aria-hidden="true"></div>
+  <div class="spinner-text">Logging out...</div>
+</div>
+
+<header class="header" role="banner">
+  <div class="logo" onclick="location.href='homepage.html'">LUXiFY</div>
+  <div class="header-center" role="search">
+    <div class="search-bar" aria-label="Search products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10 18a8 8 0 100-16 8 8 0 000 16z"/></svg>
+      <input id="searchInput" type="search" placeholder="Search powerbanks, brands, capacity..." aria-label="Search products">
+    </div>
+  </div>
+  <nav class="header-right" role="navigation" aria-label="Main navigation">
+    <a class="nav-link" href="homepage.html">Home</a>
+    <a class="nav-link" href="cart.html">Cart</a>
+    <div class="nav-group">
+      <button class="nav-link">Categories ▾</button>
+      <div class="dropdown" role="menu" aria-hidden="true">
+        <a href="homepage.html">All</a>
+        <a href="gadgets.html">Gadgets</a>
+        <a href="powerbank.html">Powerbanks</a>
+        <a href="cars.html">Cars</a>
+        <a href="clothes.html">Clothes</a>
+      </div>
+    </div>
+    <button id="logoutBtn" class="nav-button" aria-controls="spinnerOverlay">Log Out</button>
+  </nav>
+</header>
+
+<section class="banner">
+  <div class="wrap">
+    <h1>Powerbank Collection ⚡</h1>
+    <p>Premium portable power — fast charging, slim designs, reliable capacity.</p>
+  </div>
+</section>
+
+<main class="container" id="main">
+  <section class="products" id="productList" aria-live="polite">
+    <!-- initial cards -->
+    <div class="product-card" data-title="Oraimo Powerbank 10000mAh">
+      <div class="product-media"><img src="powerbank.jpeg" alt="Oraimo 10000mAh"></div>
+      <div class="product-title">Oraimo Powerbank 10000mAh</div>
+      <div class="product-meta">
+        <div class="price">₦29,000</div>
+        <button class="cta">Add to Cart</button>
+      </div>
+      <div class="cart-animation">Added!</div>
+    </div>
+    <div class="product-card" data-title="ITEL 20000mAh">
+      <div class="product-media"><img src="Powerbank3.jpeg" alt="ITEL 20000mAh"></div>
+      <div class="product-title">ITEL 20000mAh</div>
+      <div class="product-meta">
+        <div class="price">₦49,000</div>
+        <button class="cta">Add to Cart</button>
+      </div>
+      <div class="cart-animation">Added!</div>
+    </div>
+    <div class="product-card" data-title="Oraimo Fast Charge">
+      <div class="product-media"><img src="oraimo.jpeg" alt="Oraimo Fast Charge"></div>
+      <div class="product-title">Oraimo Fast Charge</div>
+      <div class="product-meta">
+        <div class="price">₦39,000</div>
+        <button class="cta">Add to Cart</button>
+      </div>
+      <div class="cart-animation">Added!</div>
+    </div>
+    <div class="product-card" data-title="Ultra Slim Powerbank">
+      <div class="product-media"><img src="Oraimo2.jpeg" alt="Ultra Slim Powerbank"></div>
+      <div class="product-title">Ultra Slim Powerbank</div>
+      <div class="product-meta">
+        <div class="price">₦35,000</div>
+        <button class="cta">Add to Cart</button>
+      </div>
+      <div class="cart-animation">Added!</div>
+    </div>
+  </section>
+  <div id="sentinel" style="height:1px"></div>
+</main>
+
+<button class="back-top" id="backTop" title="Back to Top">↑</button>
+
+<footer>&copy; 2025 Luxify. All Rights Reserved.</footer>
+
+<script>
+const productSeed = [
+  { img:'powerbank.jpeg', title:'Oraimo Powerbank 10000mAh', price:'₦29,000' },
+  { img:'Powerbank3.jpeg', title:'ITEL 20000mAh', price:'₦49,000' },
+  { img:'oraimo.jpeg', title:'Oraimo Fast Charge', price:'₦39,000' },
+  { img:'Oraimo2.jpeg', title:'Ultra Slim Powerbank', price:'₦35,000' },
+  { img:'60k.jpeg', title:'Solar Powerbank', price:'₦59,000' },
+  { img:'big portable.jpeg', title:'50000mAh iTEL Powerbank', price:'₦49,000' },
+  { img:'portable.jpeg', title:'20000mAh iTel Powerbank', price:'₦59,000' },
+  { img:'copy.jpeg', title:'Budget Solar Powerbank', price:'₦39,999' }
+];
+
+const productList=document.getElementById('productList');
+const sentinel=document.getElementById('sentinel');
+const searchInput=document.getElementById('searchInput');
+const logoutBtn=document.getElementById('logoutBtn');
+const spinnerOverlay=document.getElementById('spinnerOverlay');
+const backTop=document.getElementById('backTop');
+
+function escapeHtml(str=''){return String(str).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');}
+
+function createCard(item){
+  const card=document.createElement('div');
+  card.className='product-card fade-in';
+  card.setAttribute('data-title',item.title||'');
+  card.innerHTML=`
+    <div class="product-media"><img src="${item.img}" alt="${escapeHtml(item.title)}"></div>
+    <div class="product-title">${escapeHtml(item.title)}</div>
+    <div class="product-meta">
+      <div class="price">${item.price}</div>
+      <button class="cta" type="button">Add to Cart</button>
+    </div>
+    <div class="cart-animation">Added!</div>`;
+  attachCardListeners(card);
+  return card;
+}
+
+function attachCardListeners(card){
+  const btn=card.querySelector('.cta');
+  const anim=card.querySelector('.cart-animation');
+  btn.addEventListener('click',()=>{
+    anim.classList.add('show');
+    setTimeout(()=>anim.classList.remove('show'),900);
+  });
+}
+
+document.querySelectorAll('.product-card').forEach(attachCardListeners);
+
+let seedIndex=0;
+const BATCH=4;
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(!entry.isIntersecting)return;
+    for(let i=0;i<BATCH;i++){
+      const item=productSeed[seedIndex%productSeed.length];
+      productList.appendChild(createCard(item));
+      seedIndex++;
+    }
+  });
+},{rootMargin:'300px'});
+observer.observe(sentinel);
+
+searchInput.addEventListener('input',()=>{
+  const q=searchInput.value.trim().toLowerCase();
+  document.querySelectorAll('.product-card').forEach(card=>{
+    const title=(card.getAttribute('data-title')||'').toLowerCase();
+    card.style.display=(!q||title.includes(q))?'flex':'none';
+  });
+});
+
+logoutBtn.addEventListener('click',()=>{
+  spinnerOverlay.style.display='flex';
+  spinnerOverlay.setAttribute('aria-hidden','false');
+  setTimeout(()=>{window.location.href='front.html';},2500);
+});
+
+window.addEventListener('scroll',()=>{
+  backTop.classList.toggle('show',window.scrollY>300);
+});
+backTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+</script>
+</body>
+</html>

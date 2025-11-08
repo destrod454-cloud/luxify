@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GizmoShop Login</title>
+<style>
+/* Reset */
+* { margin:0; padding:0; box-sizing:border-box; }
+
+/* Body */
+body {
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #5b21b6, #7c3aed);
+  overflow: hidden;
+}
+
+/* Animated Gradient Glow */
+body::before {
+  content: "";
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(255,255,255,0.25), transparent 70%);
+  top: -150px;
+  left: -150px;
+  animation: float 6s ease-in-out infinite alternate;
+  filter: blur(80px);
+  z-index: 0;
+}
+@keyframes float {
+  0% { transform: translate(0,0); }
+  100% { transform: translate(40px,40px); }
+}
+
+/* Container */
+.login-container {
+  position: relative;
+  z-index: 1;
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255,255,255,0.25);
+  padding: 35px 28px;
+  border-radius: 20px;
+  width: 340px;
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  text-align: center;
+  animation: fadeIn 0.9s ease forwards;
+  transform: translateY(30px);
+  opacity: 0;
+}
+@keyframes fadeIn {
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Logo */
+.login-container img.logo {
+  width: 120px;
+  margin-bottom: 18px;
+  animation: popIn 0.8s ease forwards;
+}
+@keyframes popIn {
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Headings */
+.login-container h2 {
+  margin-bottom: 18px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* Inputs */
+.input-group {
+  text-align: left;
+  margin-bottom: 14px;
+}
+.input-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #e5e7eb;
+  display: block;
+  margin-bottom: 4px;
+}
+.input-group input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+}
+.input-group input::placeholder {
+  color: rgba(255,255,255,0.7);
+}
+.input-group input:focus {
+  border-color: #fff;
+  background: rgba(255,255,255,0.15);
+  outline: none;
+}
+
+/* OTP Section */
+.otp-container {
+  display: flex;
+  gap: 8px;
+  margin-top: 5px;
+}
+.otp-container input {
+  flex: 1;
+}
+.otp-container button {
+  padding: 8px 12px;
+  background: linear-gradient(90deg, #5b21b6, #7c3aed);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.otp-container button:hover:not(:disabled) {
+  background: linear-gradient(90deg, #6d28d9, #8b5cf6);
+}
+.otp-container button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Login Button */
+.login-btn {
+  width: 100%;
+  margin-top: 20px;
+  padding: 10px 0;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #5b21b6, #7c3aed);
+  color: #fff;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+}
+.login-btn:hover:not(:disabled) {
+  transform: scale(1.02);
+  box-shadow: 0 6px 20px rgba(124,58,237,0.3);
+}
+.login-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Spinner */
+.spinner {
+  border: 3px solid rgba(255,255,255,0.3);
+  border-top: 3px solid #fff;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  animation: spin 0.8s linear infinite;
+  display: none;
+}
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+
+/* Links */
+.reset-password, .signup-link {
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.8);
+  margin-top: 12px;
+}
+.reset-password a, .signup-link a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 500;
+}
+.reset-password a:hover, .signup-link a:hover {
+  text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 420px) {
+  .login-container {
+    width: 90%;
+    padding: 28px 18px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="login-container">
+  <h2>Welcome Back!</h2>
+
+  <form id="loginForm">
+    <div class="input-group">
+      <label>Username</label>
+      <input type="text" placeholder="Your username" required>
+    </div>
+    <div class="input-group">
+      <label>Email or Mobile</label>
+      <input type="text" placeholder="example@gmail.com" required>
+    </div>
+    <div class="input-group">
+      <label>Password</label>
+      <input type="password" placeholder="••••••" minlength="5" required>
+    </div>
+
+    <div class="input-group">
+      <label>OTP</label>
+      <div class="otp-container">
+        <input type="text" id="otpInput" maxlength="4" placeholder="Enter OTP" required>
+        <button type="button" id="getOtpBtn">Get OTP</button>
+      </div>
+    </div>
+
+    <p class="reset-password"><a href="rset.html">Forgot password?</a></p>
+
+    <button type="submit" id="loginBtn" class="login-btn">
+      <div class="spinner" id="spinner"></div>
+      <span>Login</span>
+    </button>
+  </form>
+
+  <p class="signup-link">Not registered? <a href="signup.html">Sign up</a></p>
+</div>
+
+<script>
+// OTP logic
+const otpInput = document.getElementById('otpInput');
+const getOtpBtn = document.getElementById('getOtpBtn');
+const loginBtn = document.getElementById('loginBtn');
+const spinner = document.getElementById('spinner');
+let otpValue = '';
+
+getOtpBtn.addEventListener('click', () => {
+  otpValue = Math.floor(1000 + Math.random() * 9000).toString();
+  console.log('Generated OTP:', otpValue);
+
+  otpInput.value = otpValue; // demo only
+  loginBtn.disabled = false;
+
+  let timeLeft = 20;
+  getOtpBtn.disabled = true;
+  const originalText = getOtpBtn.textContent;
+  const countdown = setInterval(() => {
+    getOtpBtn.textContent = `Resend (${timeLeft}s)`;
+    timeLeft--;
+    if (timeLeft < 0) {
+      clearInterval(countdown);
+      getOtpBtn.disabled = false;
+      getOtpBtn.textContent = originalText;
+    }
+  }, 1000);
+});
+
+// Login form logic
+const loginForm = document.getElementById('loginForm');
+loginForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  spinner.style.display = 'inline-block';
+  loginBtn.querySelector('span').textContent = 'Logging in...';
+  loginBtn.disabled = true;
+
+  setTimeout(() => {
+    spinner.style.display = 'none';
+    loginBtn.querySelector('span').textContent = 'Login';
+    loginBtn.disabled = false;
+
+    if (otpInput.value === otpValue) {
+      window.location.href = "homepage.html";
+    } else {
+      alert('Incorrect OTP!');
+    }
+  }, 1500);
+});
+</script>
+
+</body>
+</html>

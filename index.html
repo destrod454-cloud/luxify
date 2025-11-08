@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Verified Luxury Store</title>
+<style>
+  :root {
+    --accent: #5b21b6;
+    --accent-dark: #4c1d95;
+    --muted: #6b7280;
+    --bg: #f7f7fb;
+    --shadow: rgba(0,0,0,0.08);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial;
+    background:var(--bg);
+    color:#0f172a;
+  }
+
+  header{
+    background:#fff;
+    border-bottom:1px solid #e6e9ef;
+    position:sticky;
+    top:0;
+    z-index:50;
+    box-shadow:0 2px 8px rgba(0,0,0,0.06);
+  }
+  .container{max-width:1100px;margin:0 auto;padding:0 20px;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;height:80px;gap:20px;}
+  .brand{font-weight:700;color:var(--accent);font-size:1.4rem;letter-spacing:.5px;}
+  .search-bar{flex:1;text-align:center;}
+  .search-bar input{
+    width:60%;max-width:500px;padding:10px 20px;font-size:1rem;
+    border:2px solid #ddd6fe;border-radius:30px;outline:none;transition:.3s;
+  }
+  .search-bar input:focus{border-color:var(--accent);box-shadow:0 0 8px rgba(124,58,237,.2);}
+  nav{display:flex;gap:10px;}
+  nav button{
+    padding:8px 18px;border:none;border-radius:8px;
+    background:var(--accent);color:#fff;cursor:pointer;font-weight:600;
+    transition:background .25s,transform .2s;
+  }
+  nav button:hover{background:var(--accent-dark);transform:translateY(-1px);}
+
+  .hero{
+    background:#e0e7ff url('blackfridsay.jpeg') center/cover no-repeat;
+    border-radius:16px;margin:30px 0;display:flex;align-items:center;justify-content:center;
+    height:500px;position:relative;color:#fff;text-align:center;overflow:hidden;
+  }
+  .hero-overlay{position:absolute;inset:0;background:rgba(0,0,0,.4);}
+  .hero-content{position:relative;z-index:1;padding:0 20px;opacity:0;transform:translateY(15px);transition:opacity 1s,transform 1s;}
+  .hero-content.active{opacity:1;transform:translateY(0);}
+  .promo-badge{
+    display:inline-block;background:var(--accent);color:#fff;font-weight:600;font-size:.95rem;
+    padding:6px 16px;border-radius:20px;margin-bottom:12px;box-shadow:0 4px 12px rgba(91,33,182,.3);
+    text-transform:uppercase;
+  }
+  .hero h1{font-size:2.6rem;font-weight:700;margin-bottom:14px;}
+  .hero p{font-size:1.15rem;margin-bottom:20px;}
+  .hero button{
+    background:var(--accent);color:#fff;padding:12px 30px;border:none;border-radius:8px;
+    font-size:1rem;font-weight:600;cursor:pointer;transition:.25s;
+  }
+  .hero button:hover{background:var(--accent-dark);transform:translateY(-1px);}
+
+  section h2{font-size:1.5rem;color:var(--accent);margin-bottom:16px;}
+  .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;}
+  .card{
+    background:#fff;border-radius:14px;overflow:hidden;border:1px solid #eef2ff;
+    display:flex;flex-direction:column;transition:.25s;box-shadow:0 2px 6px var(--shadow);
+  }
+  .card:hover{transform:translateY(-5px);box-shadow:0 6px 16px var(--shadow);}
+  .card img{width:100%;height:180px;object-fit:cover;}
+  .meta{padding:14px;flex:1;display:flex;flex-direction:column;justify-content:space-between;}
+  .title{font-weight:600;margin-bottom:6px;font-size:1rem;}
+  .price{font-weight:700;color:var(--accent);}
+  .actions{display:flex;gap:8px;margin-top:14px;}
+  .actions button{flex:1;padding:9px 0;border:none;border-radius:8px;cursor:pointer;font-weight:600;transition:.25s;}
+  .actions button:first-child{background:#e0e7ff;color:#1e3a8a;}
+  .actions button:first-child:hover{background:#c7d2fe;}
+  .actions button:last-child{background:var(--accent);color:#fff;}
+  .actions button:last-child:hover{background:var(--accent-dark);}
+
+  footer{
+    padding:28px 0;text-align:center;color:var(--muted);font-size:.9rem;
+    border-top:1px solid #e6e9ef;margin-top:50px;
+  }
+
+  /* ✅ Toast */
+  .added-message{
+    position:fixed;top:20px;right:20px;background:#16a34a;color:#fff;padding:12px 18px;
+    border-radius:8px;font-weight:600;box-shadow:0 4px 10px rgba(0,0,0,.2);
+    opacity:0;transform:translateY(-10px);transition:.3s;z-index:999;
+  }
+  .added-message.show{opacity:1;transform:translateY(0);}
+
+  /* 💬 Floating Customer Care Button */
+  .customer-care-btn{
+    position:fixed;bottom:26px;left:26px;
+    background:linear-gradient(135deg,#9333ea,#a855f7);
+    color:#fff;border:none;border-radius:50%;width:60px;height:60px;
+    font-size:26px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 18px rgba(147,51,234,.35);cursor:pointer;
+    transition:all .25s ease;z-index:9999;
+  }
+  .customer-care-btn:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 10px 28px rgba(147,51,234,.5);}
+
+  /* 💬 Popup Menu */
+  .support-popup{
+    position:fixed;bottom:100px;left:40px;
+    background:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.15);
+    padding:16px;display:none;flex-direction:column;gap:10px;
+    z-index:9999;animation:fadeIn .3s ease;
+  }
+  .support-popup button{
+    background:linear-gradient(135deg,#9333ea,#a855f7);
+    color:#fff;border:none;border-radius:8px;padding:10px 16px;font-weight:600;
+    cursor:pointer;transition:all .25s ease;
+  }
+  .support-popup button:hover{opacity:.9;transform:translateY(-2px);}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+  /* 📱 Refined Mobile Header & Hero Styling */
+@media (max-width: 768px) {
+  /* 🔹 Header */
+  header {
+    padding: 4px 0;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+    cursor: pointer;
+  }
+
+  .topbar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 6px;
+    height: 56px; /* Shrinks header height */
+  }
+
+  /* 🔹 Brand (left) */
+  .brand {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  /* 🔹 Search Bar (center) */
+  .search-bar {
+    justify-self: center;
+    text-align: center;
+  }
+
+  .search-bar input {
+    width: 100%;
+    max-width: 170px;
+    font-size: 0.85rem;
+    padding: 6px 12px;
+    border: 1.5px solid #ddd6fe;
+    border-radius: 18px;
+  }
+
+  .search-bar input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 4px rgba(124,58,237,.2);
+  }
+
+  /* 🔹 Nav (right) */
+  nav {
+    justify-self: end;
+    display: flex;
+    gap: 6px;
+  }
+
+  nav button {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    border-radius: 6px;
+    line-height: 1;
+  }
+
+  /* 🦋 Hero (scaled for small screens) */
+  .hero {
+    height: 240px;
+    margin: 16px 0;
+    border-radius: 10px;
+    background-position: center;
+  }
+
+  .hero-content {
+    padding: 0 10px;
+  }
+
+  .promo-badge {
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    margin-bottom: 6px;
+  }
+
+  .hero h1 {
+    font-size: 1.25rem;
+    margin-bottom: 8px;
+    line-height: 1.25;
+  }
+
+  .hero p {
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+  }
+
+  .hero button {
+    padding: 7px 16px;
+    font-size: 0.85rem;
+  }
+
+  /* 🛍️ Product Cards */
+  .products {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+  }
+
+  .card img {
+    height: 130px;
+  }
+
+  .title {
+    font-size: 0.85rem;
+  }
+
+  .price {
+    font-size: 0.9rem;
+  }
+
+  /* 💬 Floating Button */
+  .customer-care-btn {
+    width: 46px;
+    height: 46px;
+    font-size: 20px;
+    bottom: 18px;
+    left: 18px;
+  }
+
+  footer {
+    font-size: 0.8rem;
+    padding: 18px 0;
+  }
+}
+
+
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container topbar">
+    <div class="brand">LUXIFY</div>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search for products..." onkeyup="searchProducts()">
+    </div>
+    <nav>
+      <button onclick="window.location='shop.html'">Shop</button>
+      <button onclick="window.location='login.html'">Login</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content active" id="heroText">
+      <div class="promo-badge">🔥 Black Friday Special</div>
+      <h1>Luxury Deals, Premium Experience</h1>
+      <p>Discover top-tier gadgets, fashion, and accessories with exclusive offers.</p>
+      <button onclick="window.location='shop.html'">Shop Now</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Featured Products</h2>
+    <div class="products" id="productList">
+      <div class="card">
+        <img src="IMG-20251018-WA0273.jpg"/>
+        <div class="meta">
+          <div>
+            <div class="title">Smartwatch Pro</div>
+            <div class="price">N349,999</div>
+          </div>
+          <div class="actions">
+            <button onclick="window.location='cart.html'">View</button>
+            <button>Add to Cart</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <img src="IMG-20251021-WA0075.jpg"/>
+        <div class="meta">
+          <div>
+            <div class="title">Denim Jacket</div>
+            <div class="price">N79,999</div>
+          </div>
+          <div class="actions">
+            <button onclick="window.location='cart.html'">View</button>
+            <button>Add to Cart</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <img src="AUKEY PA-Y8.jpeg"/>
+        <div class="meta">
+          <div>
+            <div class="title">USB-C Fast Charger</div>
+            <div class="price">N14,999</div>
+          </div>
+          <div class="actions">
+            <button onclick="window.location='cart.html'">View</button>
+            <button>Add to Cart</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="added-message" id="addedMsg">✅ Added to cart!</div>
+
+<!-- 💬 Floating Customer Care Button -->
+<button id="customerCareBtn" class="customer-care-btn" title="Chat with Luxify Support">💬</button>
+
+<!-- Popup with WhatsApp & Gmail -->
+<div class="support-popup" id="supportPopup">
+  <button onclick="window.open('https://wa.me/2349063709461','_blank')">💬 Chat with Luxify</button>
+  <button onclick="window.open('mailto:favourbrian320@gmail.com')">📧 Mail Me</button>
+</div>
+
+<footer>© <span id="year"></span> Luxify. All rights reserved.</footer>
+
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+
+// Search
+function searchProducts(){
+  const input=document.getElementById('searchInput').value.toLowerCase();
+  document.querySelectorAll('.card').forEach(card=>{
+    const title=card.querySelector('.title').textContent.toLowerCase();
+    card.style.display=title.includes(input)?'flex':'none';
+  });
+}
+
+// Add to cart
+document.querySelectorAll('.card').forEach(card=>{
+  const addBtn=card.querySelector('.actions button:last-child');
+  const name=card.querySelector('.title').textContent;
+  const price=card.querySelector('.price').textContent;
+  const image=card.querySelector('img').src;
+  addBtn.addEventListener('click',()=>{
+    let cart=JSON.parse(localStorage.getItem('cart'))||[];
+    if(!cart.some(i=>i.name===name)){
+      cart.push({name,price,image});
+      localStorage.setItem('cart',JSON.stringify(cart));
+    }
+    const msg=document.getElementById('addedMsg');
+    msg.textContent=`✅ ${name} added to cart!`;
+    msg.classList.add('show');
+    setTimeout(()=>msg.classList.remove('show'),2000);
+    addBtn.textContent="View Cart";
+    addBtn.onclick=()=>window.location='cart.html';
+  });
+});
+
+// Hero rotation
+const heroText=document.getElementById('heroText');
+const texts=[
+  {title:"Premium Deals on Cars",desc:"Experience luxury performance with unbeatable offers."},
+  {title:"Luxury with Affordable Prices",desc:"Find your dream gadgets, clothes, and accessories at the best value."}
+];
+let index=0;
+setInterval(()=>{
+  heroText.classList.remove('active');
+  setTimeout(()=>{
+    index=(index+1)%texts.length;
+    heroText.querySelector('h1').textContent=texts[index].title;
+    heroText.querySelector('p').textContent=texts[index].desc;
+    heroText.classList.add('active');
+  },1000);
+},5000);
+
+// 💬 Popup Toggle
+const careBtn=document.getElementById('customerCareBtn');
+const popup=document.getElementById('supportPopup');
+careBtn.addEventListener('click',()=>{
+  popup.style.display=popup.style.display==='flex'?'none':'flex';
+});
+window.addEventListener('click',e=>{
+  if(!popup.contains(e.target)&&!careBtn.contains(e.target)){
+    popup.style.display='none';
+  }
+});
+</script>
+</body>
+</html>

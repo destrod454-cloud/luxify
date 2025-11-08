@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>GizmoShop — Cart</title>
+<style>
+  /* ---------- RESET ---------- */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ---------- THEME ---------- */
+  :root {
+    --bg-start: #5b21b6;
+    --bg-end:   #3b0766;
+    --card-bg: rgba(255,255,255,0.08);
+    --muted: #c4b5fd;
+    --accent: #a78bfa;
+    --danger: #f87171;
+    --radius: 18px;
+    --blur: 20px;
+  }
+
+  body {
+    min-height: 100vh;
+    font-family: "Inter", system-ui, sans-serif;
+    background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+    backdrop-filter: blur(12px);
+  }
+
+  /* ---------- PAGE GRID ---------- */
+  .page {
+    width: 100%;
+    max-width: 1150px;
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 32px;
+    align-items: start;
+    animation: fadeIn 0.6s ease forwards;
+  }
+
+  /* ---------- CART PANEL ---------- */
+  .cart {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 24px;
+    backdrop-filter: blur(var(--blur));
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 20px rgba(167,139,250,0.1);
+    transition: transform .3s ease, box-shadow .3s ease;
+  }
+  .cart:hover { transform: translateY(-2px); box-shadow: 0 14px 45px rgba(0,0,0,0.4); }
+
+  .cart h1 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    background: linear-gradient(90deg,#fff,var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .cart p.lead { color: var(--muted); margin-top: 4px; margin-bottom: 16px; }
+
+  .items {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---------- ITEM ROW ---------- */
+  .item {
+    display: grid;
+    grid-template-columns: 90px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    background: rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 14px;
+    transition: all .25s ease;
+    animation: popIn .5s ease;
+  }
+  .item:hover {
+    background: rgba(255,255,255,0.12);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(91,33,182,0.2);
+  }
+
+  .item img {
+    width: 88px;
+    height: 70px;
+    border-radius: 10px;
+    object-fit: cover;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+  }
+
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .meta .title {
+    font-weight: 700;
+    color: #fff;
+    font-size: 1rem;
+  }
+  .meta .desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .price {
+    margin-top: 6px;
+    font-weight: 800;
+    font-size: 1rem;
+    color: #fef08a;
+    text-shadow: 0 0 8px rgba(255,255,255,0.3);
+  }
+
+  .qty {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top: 4px;
+  }
+  .qty button {
+    width:30px; height:30px;
+    border:none;
+    border-radius:8px;
+    background: rgba(255,255,255,0.12);
+    color:#fff;
+    font-weight:800;
+    cursor:pointer;
+    transition: all .25s ease;
+  }
+  .qty button:hover {
+    background: var(--accent);
+    color:#000;
+  }
+  .qty .count { min-width:26px; text-align:center; font-weight:700; }
+
+  .remove {
+    margin-top: 6px;
+    border: none;
+    background: transparent;
+    color: var(--danger);
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: opacity .2s ease;
+  }
+  .remove:hover { opacity: 0.7; }
+
+  /* ---------- SUMMARY ---------- */
+  .summary {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 24px;
+    backdrop-filter: blur(var(--blur));
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    animation: slideUp .7s ease;
+  }
+  .summary h2 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+  .summary .line, .summary .total {
+    display:flex; justify-content:space-between;
+    margin:10px 0;
+  }
+  .summary .line span { color: var(--muted); }
+  .summary .total {
+    font-weight:800;
+    font-size:1.2rem;
+    color:#fff;
+  }
+
+  .checkout {
+    margin-top:18px;
+    display:flex;
+    gap:10px;
+  }
+  .btn {
+    flex:1;
+    padding:12px 14px;
+    border-radius:12px;
+    border:none;
+    cursor:pointer;
+    font-weight:700;
+    transition: all .3s ease;
+  }
+  .btn.primary {
+    background: linear-gradient(90deg,var(--accent),#c084fc);
+    color:#000;
+    box-shadow: 0 0 15px rgba(167,139,250,0.4);
+  }
+  .btn.primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 25px rgba(167,139,250,0.6);
+  }
+  .btn.ghost {
+    background: rgba(255,255,255,0.05);
+    color:#fff;
+    border: 2px solid rgba(255,255,255,0.15);
+  }
+  .btn.ghost:hover {
+    background: rgba(255,255,255,0.15);
+  }
+
+  /* ---------- EMPTY STATE ---------- */
+  .empty {
+    text-align:center;
+    padding:28px 14px;
+    color:var(--muted);
+  }
+  .empty a {
+    color:#fef08a;
+    text-decoration:none;
+    font-weight:600;
+  }
+
+  /* ---------- FOOTNOTE ---------- */
+  .note { margin-top:12px; color:var(--muted); font-size:0.9rem; text-align:center; }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 880px){
+    .page { grid-template-columns: 1fr; }
+    .summary { order: 2; }
+  }
+
+  /* ---------- ANIMATIONS ---------- */
+  @keyframes fadeIn {
+    from {opacity:0; transform:translateY(10px);}
+    to {opacity:1; transform:translateY(0);}
+  }
+  @keyframes popIn {
+    from {opacity:0; transform:scale(0.95);}
+    to {opacity:1; transform:scale(1);}
+  }
+  @keyframes slideUp {
+    from {opacity:0; transform:translateY(20px);}
+    to {opacity:1; transform:translateY(0);}
+  }
+</style>
+</head>
+<body>
+
+<div class="page" role="main">
+  <section class="cart">
+    <h1>Your Cart</h1>
+    <p class="lead">Review items — adjust quantities or remove. Your cart stays saved locally.</p>
+
+    <div class="items" id="items"></div>
+
+    <div id="emptyMessage" class="empty" style="display:none;">
+      Your cart is empty. <a href="homepage.html">Continue shopping</a>
+    </div>
+
+    <p class="note">💡 Quantities persist in your browser. Click Checkout to simulate purchase.</p>
+  </section>
+
+  <aside class="summary">
+    <h2>Order Summary</h2>
+    <div class="line"><span>Subtotal</span><span id="subtotal">₦0</span></div>
+    <div class="line"><span>Shipping</span><span id="shipping">Free</span></div>
+    <div class="line"><span>Tax (7%)</span><span id="tax">₦0</span></div>
+    <div class="total"><span>Total</span><span id="total">₦0</span></div>
+    <div class="checkout">
+      <button id="checkoutBtn" class="btn primary">Checkout</button>
+      <button id="clearBtn" class="btn ghost">Clear</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+/* Same JS logic — clean and functional */
+const STORAGE_KEY = 'gizmo_cart';
+const itemsEl = document.getElementById('items');
+const emptyEl = document.getElementById('emptyMessage');
+const subtotalEl = document.getElementById('subtotal');
+const taxEl = document.getElementById('tax');
+const totalEl = document.getElementById('total');
+const checkoutBtn = document.getElementById('checkoutBtn');
+const clearBtn = document.getElementById('clearBtn');
+
+let cart = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+function saveCart(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(cart)); }
+function formatN(n){ return '₦' + Number(n).toLocaleString('en-NG'); }
+
+function recalc(){
+  const subtotal = cart.reduce((s, it) => s + (it.price * it.qty), 0);
+  const tax = Math.round(subtotal * 0.07);
+  subtotalEl.textContent = formatN(subtotal);
+  taxEl.textContent = formatN(tax);
+  totalEl.textContent = formatN(subtotal + tax);
+  emptyEl.style.display = cart.length ? 'none' : 'block';
+}
+
+function render(){
+  itemsEl.innerHTML = '';
+  if(!cart.length){ recalc(); return; }
+
+  cart.forEach(it=>{
+    const row = document.createElement('div');
+    row.className = 'item';
+    row.innerHTML = `
+      <img src="${it.img||'https://via.placeholder.com/150?text=Item'}" alt="">
+      <div class="meta">
+        <div class="title">${it.name}</div>
+        <div class="desc">${formatN(it.price)}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;">
+        <div class="qty">
+          <button>-</button><div class="count">${it.qty}</div><button>+</button>
+        </div>
+        <div class="price">${formatN(it.price * it.qty)}</div>
+        <button class="remove">Remove</button>
+      </div>
+    `;
+    const [minus, plus] = row.querySelectorAll('button');
+    minus.addEventListener('click',()=>updateQty(it.id,-1));
+    plus.addEventListener('click',()=>updateQty(it.id,1));
+    row.querySelector('.remove').addEventListener('click',()=>removeItem(it.id));
+    itemsEl.appendChild(row);
+  });
+  recalc();
+}
+
+function updateQty(id,delta){
+  cart = cart.map(it=>{
+    if(it.id===id) it.qty = Math.max(1,it.qty+delta);
+    return it;
+  });
+  saveCart(); render();
+}
+function removeItem(id){ cart = cart.filter(it=>it.id!==id); saveCart(); render(); }
+clearBtn.onclick = ()=>{ if(confirm("Clear cart?")){ cart=[]; saveCart(); render(); } };
+checkoutBtn.onclick = ()=>{
+  if(!cart.length) return alert("Your cart is empty.");
+  checkoutBtn.disabled = true;
+  checkoutBtn.textContent = "Processing...";
+  setTimeout(()=>{
+    alert("Checkout simulated — thank you!");
+    cart=[]; saveCart(); render();
+    checkoutBtn.disabled = false;
+    checkoutBtn.textContent = "Checkout";
+  },1200);
+};
+
+render();
+</script>
+</body>
+</html>

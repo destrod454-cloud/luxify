@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Luxify - Gadgets</title>
+<style>
+:root {
+  --primary: #5b21b6;
+  --accent: #7c3aed;
+  --accent-light: #a78bfa;
+  --text: #0f172a;
+  --bg: #f9f8ff;
+  --radius: 14px;
+}
+
+/* Base */
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Header */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 50px;
+  background: linear-gradient(100deg, var(--primary), var(--accent));
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  flex-wrap: wrap;
+  gap: 15px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  backdrop-filter: blur(8px);
+  transition: all 0.4s ease;
+}
+
+header:hover {
+  box-shadow: 0 6px 24px rgba(91,33,182,0.25);
+}
+
+.logo {
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+/* Nav */
+nav {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  position: relative;
+}
+
+.nav-item {
+  position: relative;
+}
+
+.nav-item a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: 8px;
+  transition: background 0.3s, transform 0.25s;
+}
+
+.nav-item a:hover {
+  background: rgba(255,255,255,0.15);
+  transform: translateY(-2px);
+}
+
+/* Dropdown */
+.dropdown-content {
+  display: none;
+  position: absolute;
+  top: 110%;
+  left: 0;
+  background: #fff;
+  color: var(--text);
+  min-width: 180px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 2000;
+  transition: all 0.3s ease;
+}
+
+.dropdown-content a {
+  padding: 10px 15px;
+  color: var(--text);
+  font-weight: 500;
+  display: block;
+  transition: background 0.25s, color 0.25s;
+}
+
+.dropdown-content a:hover {
+  background: rgba(124,58,237,0.12);
+  color: var(--primary);
+}
+
+.nav-item.dropdown:hover .dropdown-content {
+  display: flex;
+}
+
+/* Search */
+.search-box {
+  display: flex;
+  align-items: center;
+  background: rgba(255,255,255,0.2);
+  border-radius: 30px;
+  padding: 6px 15px;
+  gap: 8px;
+  flex: 1;
+  max-width: 300px;
+  box-shadow: inset 0 0 8px rgba(255,255,255,0.25);
+  transition: all 0.3s ease;
+}
+
+.search-box:hover {
+  background: rgba(255,255,255,0.3);
+  box-shadow: 0 0 10px rgba(255,255,255,0.2);
+}
+
+.search-box input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-size: 0.95rem;
+  width: 100%;
+}
+
+.search-box input::placeholder {
+  color: rgba(255,255,255,0.8);
+}
+
+/* Spinner */
+.spinner-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(255,255,255,0.97);
+  z-index: 3000;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.spinner {
+  border: 5px solid #e0e0e0;
+  border-top: 5px solid var(--accent);
+  border-radius: 50%;
+  width: 70px;
+  height: 70px;
+  animation: spin 1s linear infinite;
+}
+
+.spinner-text {
+  margin-top: 20px;
+  font-weight: 600;
+  color: var(--primary);
+  font-size: 1.2rem;
+  animation: fade 1.5s infinite alternate;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fade { from { opacity: 0.5; } to { opacity: 1; } }
+
+/* Banner */
+.banner {
+  background-image: url(best.jpeg);
+  padding: 90px 20px;
+  text-align: center;
+  color: #fff;
+  border-bottom-left-radius: 40px;
+  border-bottom-right-radius: 40px;
+  box-shadow: 0 10px 25px rgba(91,33,182,0.3);
+}
+
+.banner h1 {
+  font-size: 3rem;
+  margin-bottom: 15px;
+  letter-spacing: 0.5px;
+}
+
+.banner p {
+  font-size: 1.2rem;
+  opacity: 0.9;
+}
+
+/* Products Grid */
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 25px;
+  padding: 70px 25px;
+}
+
+.product-card {
+  background: #fff;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  transition: all 0.3s ease;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.product-card img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.product-card:hover img { transform: scale(1.07); }
+
+.product-card h4 {
+  font-size: 1rem;
+  color: var(--primary);
+  margin: 12px 15px 4px;
+  min-height: 40px;
+}
+
+.product-card p {
+  margin: 0 15px 5px;
+  color: #111;
+  font-weight: 600;
+}
+
+.product-card button {
+  margin: 15px;
+  padding: 10px 20px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(91,33,182,0.2);
+}
+
+.product-card button:hover {
+  background: linear-gradient(90deg, var(--accent), var(--primary));
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(91,33,182,0.3);
+}
+
+.product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 8px 20px rgba(91,33,182,0.18);
+}
+
+/* Footer */
+footer {
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  color: #fff;
+  text-align: center;
+  padding: 25px;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  margin-top: 60px;
+  box-shadow: 0 -6px 20px rgba(91,33,182,0.25);
+}
+
+@media(max-width:768px){
+  header { flex-direction: column; padding: 15px 25px; }
+  nav { flex-wrap: wrap; justify-content: center; gap: 15px; }
+  .banner h1 { font-size: 2.3rem; }
+  .dropdown-content { position: static; box-shadow: none; }
+}
+
+/* ===========================
+   UPGRADE ADDITIONS (non-destructive)
+   - Premium accents, glass effects, motion, responsive nav/hamburger
+   - These are appended so your original rules remain untouched
+   =========================== */
+
+/* subtle glass glow on header and search */
+header {
+  --hdr-glow: 0 8px 34px rgba(124,58,237,0.12);
+  box-shadow: 0 8px 30px rgba(76,29,149,0.10), var(--hdr-glow);
+}
+.search-box {
+  background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.06));
+  border: 1px solid rgba(255,255,255,0.06);
+  backdrop-filter: blur(6px) saturate(140%);
+}
+
+/* make the banner image slightly parallax on scroll */
+.banner {
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  overflow: hidden;
+}
+.banner::before{
+  content: "";
+  position: absolute; inset:0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.22));
+  z-index:1;
+}
+.banner > * { position: relative; z-index:2; }
+
+/* hero-like accent */
+.banner {
+  transition: transform .6s cubic-bezier(.2,.9,.3,1), box-shadow .4s;
+}
+.banner:hover { transform: translateY(-6px); box-shadow: 0 18px 50px rgba(91,33,182,0.18); }
+
+/* product card elevated glow & sheen */
+.product-card {
+  --card-accent: linear-gradient(135deg, rgba(124,58,237,0.06), rgba(91,33,182,0.04));
+  border: 1px solid rgba(12,10,24,0.02);
+}
+.product-card::before{
+  content: "";
+  position: absolute;
+  inset: auto -40% -40% auto;
+  width: 160px;height:160px;
+  background: radial-gradient(closest-side, rgba(167,139,250,0.12), transparent 60%);
+  transform: rotate(30deg);
+  filter: blur(36px);
+  opacity: 0;
+  transition: opacity .35s;
+}
+.product-card:hover::before{ opacity: 1; }
+
+/* fade-in for products */
+.product-card { opacity: 0; transform: translateY(8px); transition: opacity .6s ease, transform .6s ease; }
+.product-card.visible { opacity: 1; transform: translateY(0); }
+
+/* small responsive improvements */
+@media (max-width: 580px){
+  .search-box { max-width: unset; width: 100%; order: 3; margin-top: 8px; }
+  header { padding: 12px 18px; gap: 10px; }
+  .logo { font-size: 1.4rem; }
+  .product-card img { height: 180px; }
+}
+
+/* search suggestion dropdown (dynamically created) */
+.suggestions-list{
+  position: absolute;
+  z-index: 4000;
+  top: calc(100% + 10px);
+  left: 12px;
+  right: 12px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 14px 40px rgba(11,11,18,0.12);
+  overflow: hidden;
+  display: none;
+}
+.suggestions-list .item{
+  padding: 10px 12px;
+  display:flex;gap:10px;align-items:center;border-bottom:1px solid rgba(12,10,24,0.04);
+  cursor:pointer;
+}
+.suggestions-list .item:last-child{ border-bottom: none; }
+.suggestions-list img{ width:46px;height:46px;object-fit:cover;border-radius:8px;flex:0 0 46px; }
+.suggestions-list .meta{ font-weight:600; color:#111; }
+.suggestions-list .sub{ font-size:0.85rem; color:var(--primary); font-weight:500; opacity:0.9; }
+
+/* accessible focus outline for dropdown items */
+.dropdown-content a:focus, .nav-item a:focus, .suggestions-list .item:focus{
+  outline: 2px solid rgba(124,58,237,0.18);
+  outline-offset: 2px;
+}
+
+/* HAMBURGER (mobile) */
+/* container for hamburger button */
+.hamburger-wrap { display: none; align-items: center; gap: 12px; }
+.hamburger {
+  width:42px;height:42px;border-radius:10px;border:none;background:rgba(255,255,255,0.08);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:18px;
+  transition:transform .22s ease, background .22s;
+}
+.hamburger:active{ transform: scale(.98); }
+.hamburger .bar{ display:block; width:18px; height:2px; background:#fff; border-radius:1px; position:relative;}
+.hamburger.open{ background: rgba(255,255,255,0.12); box-shadow:0 8px 30px rgba(124,58,237,0.08); }
+
+/* mobile menu overlay (push-down style) */
+.mobile-menu {
+  position: fixed;
+  left: 0; right: 0; top: 0;
+  transform: translateY(-110%);
+  transition: transform .36s cubic-bezier(.2,.9,.3,1);
+  z-index: 2500;
+  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.96));
+  padding: 18px 16px;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  box-shadow: 0 12px 40px rgba(11,11,18,0.08);
+  display: none; /* hidden on desktop */
+  backdrop-filter: blur(8px) saturate(130%);
+}
+
+/* mobile menu visible */
+.mobile-menu.open { transform: translateY(0); display: block; }
+
+/* mobile nav list */
+.mobile-menu .mobile-links { display:flex;flex-direction:column;gap:8px;padding:8px 6px; }
+.mobile-menu a { color: #111; padding:12px;border-radius:10px; display:block; font-weight:600; background:transparent; }
+.mobile-menu a:hover { background: rgba(91,33,182,0.06); color:var(--primary); }
+
+/* 🌙 Luxify Compact Mobile Header — Refined & Center-Aligned */
+@media (max-width: 820px) {
+
+  /* Header layout stack */
+  header {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    position: relative;
+  }
+
+  /* Logo stays at top */
+  .logo {
+    font-size: 1.4rem;
+    text-align: center;
+    margin-bottom: 2px;
+  }
+
+  /* 🔍 Search bar — centered & compact */
+  .search-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    order: 2;
+  }
+
+  .search-container input {
+    width: 68%;
+    max-width: 320px;
+    font-size: 0.85rem;
+    padding: 7px 10px;
+    border-radius: 10px;
+    border: none;
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    backdrop-filter: blur(10px);
+    outline: none;
+    transition: all 0.3s ease;
+  }
+
+  .search-container input:focus {
+    background: rgba(255,255,255,0.15);
+    transform: scale(1.03);
+  }
+
+  /* 🔗 Nav links below search bar */
+  nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    padding-top: 6px;
+    gap: 6px;
+    order: 3;
+    scrollbar-width: none;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+
+  nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  nav a,
+  .dropbtn {
+    font-size: 0.82rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: #fff;
+    background: rgba(255,255,255,0.05);
+    transition: background 0.3s ease, transform 0.2s ease;
+    white-space: nowrap;
+  }
+
+  nav a:hover,
+  .dropbtn:hover {
+    background: rgba(255,255,255,0.15);
+    transform: scale(1.05);
+  }
+
+  /* 🟣 Dropdown styles */
+  .dropdown {
+    position: relative;
+  }
+
+  .dropdown-content {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 160px;
+    background: rgba(91, 33, 182, 0.95);
+    border-radius: 10px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+    display: none;
+    z-index: 1000;
+  }
+
+  .dropdown-content a {
+    display: block;
+    padding: 8px 12px;
+    color: #fff;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .dropdown-content a:hover {
+    background: rgba(255,255,255,0.1);
+  }
+
+  .dropdown:hover .dropdown-content {
+    display: block;
+  }
+
+  /* Hide logout on mobile */
+  .nav-item a#logoutBtn {
+    display: none;
+  }
+}
+
+
+/* small utilities */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+
+<!-- Spinner -->
+<div class="spinner-overlay" id="spinnerOverlay">
+  <div class="spinner" aria-hidden="true"></div>
+  <div class="spinner-text">Logging out...</div>
+</div>
+
+<header>
+  <div class="logo">LUXiFY</div>
+
+  <div class="search-box">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+      stroke-width="2" stroke="white" width="18" height="18" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round"
+        d="M21 21l-4.35-4.35M10 18a8 8 0 100-16 8 8 0 000 16z"/>
+    </svg>
+    <input type="text" id="search" placeholder="Search gadgets..." aria-label="Search gadgets">
+  </div>
+
+  <!-- original nav (keeps everything you wrote) -->
+  <nav>
+    <div class="nav-item"><a href="homepage.html">Home</a></div>
+
+    <div class="nav-item dropdown">
+      <a>Powerbanks ▾</a>
+      <div class="dropdown-content">
+        <a href="powerbank.html">All Powerbanks</a>
+        <a href="powerbank.html">Fast Charging</a>
+        <a href="powerbank.html">Slim & Portable</a>
+      </div>
+    </div>
+
+    <div class="nav-item dropdown">
+      <a>Clothes ▾</a>
+      <div class="dropdown-content">
+        <a href="clothes.html">All Clothes</a>
+        <a href="clothes.html">Men</a>
+        <a href="clothes.html">Women</a>
+      </div>
+    </div>
+
+    <div class="nav-item dropdown">
+      <a>Cars ▾</a>
+      <div class="dropdown-content">
+        <a href="cars.html">LEXUS</a>
+        <a href="cars.html">TOYOTA</a>
+        <a href="cars.html">MECERDES</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a id="logoutBtn">Log Out</a>
+    </div>
+  </nav>
+
+  <!-- Hamburger (mobile) on the right — new but non-destructive -->
+  <div class="hamburger-wrap" aria-hidden="false">
+    <button id="hamburgerBtn" class="hamburger" aria-label="Open menu" aria-expanded="false">
+      <span class="bar" aria-hidden="true"></span>
+    </button>
+  </div>
+</header>
+
+<!-- Mobile menu (push-down overlay). Hidden by default. -->
+<div id="mobileMenu" class="mobile-menu" aria-hidden="true" role="dialog" aria-label="Mobile menu">
+  <div class="mobile-links" id="mobileLinks">
+    <!-- we'll inject mobile-friendly links here via JS (non-destructively).
+         The original logout button node (#logoutBtn) will be moved here on small screens by script. -->
+    <!-- keep a fallback: show a copy (non-interfering) if JS disabled (progressive enhancement) -->
+    <a href="homepage.html">Home</a>
+    <a href="powerbank.html">All Powerbanks</a>
+    <a href="clothes.html">All Clothes</a>
+    <a href="cars.html">Cars</a>
+  </div>
+</div>
+
+<section class="banner">
+  <h1>Gadgets Collection</h1>
+  <p>Explore premium smartphones and cutting-edge devices.</p>
+</section>
+
+<section class="products" id="productGrid">
+  <div class="product-card" data-title="Mint iPhone 11 Pro 64GB">
+    <img src="20251023_110007.jpg" alt="iPhone 11 Pro" loading="lazy">
+    <h4>Mint iPhone 11 Pro - 64GB</h4>
+    <p>N330,000</p>
+    <button>Add to Cart</button>
+  </div>
+
+  <div class="product-card" data-title="iPhone 11 64GB">
+    <img src="20251023_105954.jpg" alt="iPhone 11" loading="lazy">
+    <h4>iPhone 11 - 64GB</h4>
+    <p>N270,000</p>
+    <button>Add to Cart</button>
+  </div>
+
+  <div class="product-card" data-title="iPhone 13 Pro Max 128GB">
+    <img src="20251023_105941.jpg" alt="iPhone 13 Pro Max" loading="lazy">
+    <h4>Mint iPhone 13 Pro Max - 128GB</h4>
+    <p>N450,000</p>
+    <button>Add to Cart</button>
+  </div>
+</section>
+
+<footer>
+  &copy; 2025 Luxify. All Rights Reserved.
+</footer>
+
+<script>
+const moreProducts = [
+  { img: 'a8594842-0d31-4c41-bf9a-4968bf553024.jpeg', title: 'Samsung Galaxy S23 - 128GB', price: 'N420,000' },
+  { img: '20251023_105928.jpg', title: 'Google Pixel 9FU - 128GB', price: 'N380,000' },
+  { img: 'iPad.jpeg', title: 'iPad Pro 11" - 128GB', price: 'N550,000' },
+  { img: 'd228bc2a7ce646a0a998676db2053c03.jpg', title: 'MacBook Air M1 - 256GB', price: 'N850,000' },
+  { img: 'de356001-bb4d-42bd-a530-fdec098c6dab.jpeg', title: 'Wireless Earbuds (True)', price: 'N45,000' },
+  { img: 'watch.jpeg', title: 'Smartwatch Series 6', price: 'N95,000' },
+  { img: '05861359-1af7-4997-ac44-0328035dc146.jpeg', title: 'Siri Command Centre', price: 'N9,500' },
+  { img: '4k.jpeg', title: 'Compact Camera 20MP', price: 'N120,000' },
+  { img: 'Sony.jpeg', title: 'PS5 Console (New)', price: 'N320,000' },
+  { img: 'Nintendo Switch 2_ Spring 2025 Launch.jpeg', title: 'Nintendo Switch', price: 'N240,000' },
+  { img: 'Google.jpeg', title: 'Google Pixel 6 - 128GB', price: 'N410,000' },
+  { img: 'samsung.jpeg', title: 'Galaxy Watch 4', price: 'N85,000' }
+];
+
+const productGrid = document.getElementById('productGrid');
+function appendProductCard(item) {
+  const card = document.createElement('div');
+  card.className = 'product-card';
+  card.setAttribute('data-title', item.title);
+  card.innerHTML = `
+    <img src="${item.img}" alt="${item.title}">
+    <h4>${item.title}</h4>
+    <p>${item.price}</p>
+    <button>Add to Cart</button>
+  `;
+  productGrid.appendChild(card);
+  return card;
+}
+
+(function populateInitialBatch(){
+  moreProducts.forEach(p => appendProductCard(p));
+})();
+
+let loopIndex = 0;
+const BATCH_SIZE = 3;
+let isAppending = false;
+let searchActive = false;
+
+function appendNextBatch() {
+  if (isAppending || searchActive) return;
+  isAppending = true;
+  for (let i = 0; i < BATCH_SIZE; i++) {
+    const item = moreProducts[loopIndex % moreProducts.length];
+    appendProductCard(item);
+    loopIndex++;
+  }
+  setTimeout(() => { isAppending = false; }, 150);
+}
+
+function onScrollCheck() {
+  const remaining = document.documentElement.scrollHeight - (window.innerHeight + window.scrollY);
+  if (remaining < 900) appendNextBatch();
+}
+window.addEventListener('scroll', onScrollCheck, { passive: true });
+
+const searchInput = document.getElementById('search');
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+  searchActive = q.length > 0;
+  document.querySelectorAll('.product-card').forEach(card => {
+    const title = (card.getAttribute('data-title') || card.querySelector('h4')?.innerText || '').toLowerCase();
+    card.style.display = title.includes(q) ? 'flex' : 'none';
+  });
+  if (!searchActive) setTimeout(() => { onScrollCheck(); }, 200);
+});
+
+const logoutBtn = document.getElementById('logoutBtn');
+const spinnerOverlay = document.getElementById('spinnerOverlay');
+logoutBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  spinnerOverlay.style.display = 'flex';
+  setTimeout(() => { window.location.href = 'front.html'; }, 2500);
+});
+</script>
+
+<!-- =========================
+     Non-destructive enhancements
+     (appended — original script above unchanged)
+     - Adds mobile hamburger with push-down menu, moves original #logoutBtn into menu on mobile
+     - Adds lazy-loading & reveal for existing + dynamically added product cards
+     - Adds search suggestion UI using your page data
+     - Adds keyboard accessibility for dropdowns and mobile menu
+     ========================= -->
+<script>
+(function enhanceGadgets(){
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+
+  // Ensure images lazy-loaded
+  $$('img').forEach(img => { if (!img.hasAttribute('loading')) img.setAttribute('loading','lazy'); });
+
+  // IntersectionObserver for reveal animation on product cards (existing and future)
+  const cardObserver = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        en.target.classList.add('visible');
+        cardObserver.unobserve(en.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+
+  $$('.product-card').forEach(c => cardObserver.observe(c));
+
+  // Observe the grid for new cards appended by your infinite loader
+  const productGrid = document.getElementById('productGrid');
+  const mo = new MutationObserver(muts => {
+    muts.forEach(m => {
+      m.addedNodes.forEach(node => {
+        if (node.nodeType === 1 && node.classList && node.classList.contains('product-card')) {
+          const img = node.querySelector('img');
+          if (img && !img.hasAttribute('loading')) img.setAttribute('loading','lazy');
+          setTimeout(()=> cardObserver.observe(node), 40);
+        }
+      });
+    });
+  });
+  mo.observe(productGrid, { childList: true });
+
+  // Mobile hamburger/menu behavior
+  const hamburgerBtn = document.getElementById('hamburgerBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const mobileLinks = document.getElementById('mobileLinks');
+  const mainNav = document.querySelector('nav');
+
+  function openMenu(){
+    hamburgerBtn.classList.add('open');
+    hamburgerBtn.setAttribute('aria-expanded','true');
+    mobileMenu.classList.add('open');
+    mobileMenu.setAttribute('aria-hidden','false');
+    // lock body scroll on mobile
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu(){
+    hamburgerBtn.classList.remove('open');
+    hamburgerBtn.setAttribute('aria-expanded','false');
+    mobileMenu.classList.remove('open');
+    mobileMenu.setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+  }
+
+  hamburgerBtn.addEventListener('click', (e) => {
+    if (mobileMenu.classList.contains('open')) closeMenu(); else openMenu();
+  });
+
+  // close on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mobileMenu.classList.contains('open')) closeMenu();
+  });
+
+  // close when clicking outside menu (on the overlay area) — allow clicks on mobileLinks
+  mobileMenu.addEventListener('click', (e) => {
+    if (e.target === mobileMenu) closeMenu();
+  });
+
+  // Build mobile links from existing nav items (preserve original anchors)
+  function syncMobileLinks(){
+    // keep the hard-coded fallback links but also ensure originals are present and in order
+    // Clear duplicates while keeping structural fallback
+    const existingAnchors = Array.from(document.querySelectorAll('nav .nav-item a'));
+    // create a clean mobile list
+    mobileLinks.innerHTML = '';
+    // include same anchors (text + href) in same order
+    existingAnchors.forEach(a => {
+      // skip logout anchor: we'll move the original node rather than create a duplicate
+      if (a.id === 'logoutBtn') return;
+      const copy = document.createElement('a');
+      copy.href = a.getAttribute('href') || '#';
+      copy.textContent = a.textContent.trim();
+      mobileLinks.appendChild(copy);
+    });
+    // ensure accessibility: tab order & roles
+    mobileLinks.querySelectorAll('a').forEach((link, idx) => {
+      link.setAttribute('role','menuitem');
+      link.tabIndex = 0;
+    });
+  }
+  syncMobileLinks();
+
+  // Move the original logoutBtn node into mobileLinks when in mobile mode,
+  // and return it to the original nav when back to desktop.
+  const logoutBtn = document.getElementById('logoutBtn');
+  // find original parent for reinsertion
+  const originalLogoutParent = logoutBtn && logoutBtn.parentElement ? logoutBtn.parentElement : null;
+
+  function relocateLogoutToMobileIfNeeded(){
+    const isMobile = window.matchMedia('(max-width:820px)').matches;
+    if (!logoutBtn) return;
+    if (isMobile) {
+      // move into mobileLinks if not already there
+      if (!mobileLinks.contains(logoutBtn)) {
+        // make logout look like a menu link
+        logoutBtn.style.display = 'block';
+        logoutBtn.style.padding = '12px';
+        logoutBtn.style.borderRadius = '10px';
+        logoutBtn.style.background = 'transparent';
+        logoutBtn.style.color = '#111';
+        logoutBtn.style.fontWeight = '700';
+        logoutBtn.setAttribute('role','menuitem');
+        logoutBtn.tabIndex = 0;
+        mobileLinks.appendChild(logoutBtn);
+      }
+    } else {
+      // move back to original nav location if not already there
+      if (originalLogoutParent && !originalLogoutParent.contains(logoutBtn)) {
+        logoutBtn.style.display = ''; // revert any inline
+        logoutBtn.style.padding = '';
+        logoutBtn.style.borderRadius = '';
+        logoutBtn.style.background = '';
+        logoutBtn.style.color = '';
+        logoutBtn.style.fontWeight = '';
+        logoutBtn.removeAttribute('role');
+        originalLogoutParent.appendChild(logoutBtn);
+      }
+      // ensure nav is visible on desktop
+      if (mainNav) mainNav.style.display = '';
+    }
+  }
+
+  // run on load and on resize (debounced)
+  relocateLogoutToMobileIfNeeded();
+  let rs;
+  window.addEventListener('resize', () => {
+    clearTimeout(rs);
+    rs = setTimeout(() => relocateLogoutToMobileIfNeeded(), 160);
+  });
+
+  // Accessible keyboard for mobileLinks
+  mobileLinks.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      const focusable = Array.from(mobileLinks.querySelectorAll('a, [role="menuitem"]'));
+      const idx = focusable.indexOf(document.activeElement);
+      const next = focusable[idx + 1] || focusable[0];
+      next && next.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      const focusable = Array.from(mobileLinks.querySelectorAll('a, [role="menuitem"]'));
+      const idx = focusable.indexOf(document.activeElement);
+      const prev = focusable[idx - 1] || focusable[focusable.length - 1];
+      prev && prev.focus();
+    }
+  });
+
+  // Accessible dropdown keyboard behavior for original desktop dropdowns (preserved hover)
+  $$('.nav-item.dropdown').forEach(dd => {
+    dd.setAttribute('tabindex','0');
+    dd.addEventListener('keydown', (e) => {
+      const menu = dd.querySelector('.dropdown-content');
+      if (!menu) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const isOpen = getComputedStyle(menu).display !== 'none';
+        menu.style.display = isOpen ? 'none' : 'flex';
+        if (!isOpen) {
+          const first = menu.querySelector('a');
+          first && first.focus();
+        }
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const first = menu.querySelector('a');
+        first && first.focus();
+      }
+    });
+    dd.addEventListener('focusout', () => {
+      setTimeout(()=> {
+        const menu = dd.querySelector('.dropdown-content');
+        if (menu && !dd.contains(document.activeElement)) menu.style.display = 'none';
+      }, 120);
+    });
+  });
+
+  // Search suggestion UI (client-side, uses product titles present on page)
+  const searchInput = document.getElementById('search');
+  if (searchInput) {
+    const searchBox = searchInput.closest('.search-box');
+    const sugg = document.createElement('div');
+    sugg.className = 'suggestions-list';
+    sugg.setAttribute('role','listbox');
+    sugg.setAttribute('aria-label','Search suggestions');
+    searchBox.style.position = 'relative';
+    searchBox.appendChild(sugg);
+
+    function getAllProducts(){
+      const cards = Array.from(document.querySelectorAll('.product-card'));
+      return cards.map(c => {
+        return {
+          title: (c.getAttribute('data-title') || c.querySelector('h4')?.innerText || '').trim(),
+          img: c.querySelector('img') ? c.querySelector('img').getAttribute('src') : '',
+          price: c.querySelector('p') ? c.querySelector('p').innerText : ''
+        };
+      }).filter(p => p.title);
+    }
+
+    function fuzzyMatch(q, text) {
+      return text.toLowerCase().includes(q.toLowerCase());
+    }
+
+    function renderSuggestions(list){
+      sugg.innerHTML = '';
+      if (!list.length) { sugg.style.display = 'none'; return; }
+      list.slice(0,6).forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'item';
+        row.tabIndex = 0;
+        row.innerHTML = `<img src="${item.img}" alt="${item.title}" loading="lazy"><div style="flex:1"><div class="meta">${item.title}</div><div class="sub">${item.price}</div></div>`;
+        row.addEventListener('click', ()=> {
+          searchInput.value = item.title;
+          sugg.style.display = 'none';
+          const ev = new Event('input', { bubbles: true });
+          searchInput.dispatchEvent(ev);
+        });
+        row.addEventListener('keydown', (e) => { if (e.key === 'Enter') row.click(); });
+        sugg.appendChild(row);
+      });
+      sugg.style.display = 'block';
+    }
+
+    function debounce(fn, wait=160){
+      let t;
+      return function(...a){ clearTimeout(t); t=setTimeout(()=>fn.apply(this,a), wait); };
+    }
+
+    const onType = debounce(() => {
+      const q = searchInput.value.trim();
+      if (!q) { sugg.style.display = 'none'; return; }
+      const products = getAllProducts();
+      const matches = products.filter(p => fuzzyMatch(q, p.title) || fuzzyMatch(q, p.price));
+      renderSuggestions(matches);
+    }, 140);
+
+    searchInput.addEventListener('input', onType);
+    searchInput.addEventListener('focus', onType);
+    searchInput.addEventListener('blur', ()=> setTimeout(()=> { if (sugg) sugg.style.display='none'; }, 160));
+  }
+
+  // Banner parallax effect on scroll
+  const banner = document.querySelector('.banner');
+  if (banner) {
+    window.addEventListener('scroll', () => {
+      const rect = banner.getBoundingClientRect();
+      const pct = Math.max(0, Math.min(1, 1 - rect.top / (window.innerHeight * 0.6)));
+      banner.style.transform = `translateY(${pct * -6}px)`;
+      banner.style.backgroundPosition = `50% ${50 + pct * 8}%`;
+    }, { passive: true });
+  }
+
+  // Improve spinner overlay UX: fade-in/out
+  const spinnerOverlay = document.getElementById('spinnerOverlay');
+  if (spinnerOverlay) {
+    spinnerOverlay.style.transition = 'opacity .35s ease';
+    // if visible via your original handler, make it fade; hide it if navigation occurs
+    window.addEventListener('beforeunload', ()=> {
+      spinnerOverlay.style.opacity = '0';
+    });
+  }
+
+  // initial relocate (already invoked above too)
+  relocateLogoutToMobileIfNeeded();
+
+})();
+
+document.addEventListener("DOMContentLoaded", function () {
+  const searchInput = document.getElementById("searchBar");
+  const products = document.querySelectorAll(".product-card");
+
+  searchInput.addEventListener("input", function () {
+    const query = this.value.toLowerCase().trim();
+
+    products.forEach(product => {
+      const brand = product.getAttribute("data-brand")?.toLowerCase() || "";
+      const title = product.querySelector(".product-title")?.textContent.toLowerCase() || "";
+
+      // Match by brand or text
+      if (brand.includes(query) || title.includes(query) || query === "") {
+        product.style.display = "block";
+        product.style.opacity = "1";
+      } else {
+        product.style.display = "none";
+        product.style.opacity = "0";
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>

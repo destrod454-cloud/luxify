@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Luxify – Premium Marketplace</title>
+<meta name="theme-color" content="#6b21a8" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --purple:#6b21a8;
+  --purple-dark:#4c1d95;
+  --purple-light:#9333ea;
+  --white:#fff;
+  --muted:#6b7280;
+  --bg:#faf8ff;
+  --card-shadow:0 10px 30px rgba(107,33,168,0.08);
+  --glass: rgba(255,255,255,0.18);
+  --glass-strong: rgba(255,255,255,0.28);
+  --max-width:1200px;
+  --ease: cubic-bezier(.2,.9,.3,1);
+}
+
+/* Reset */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial;
+  background:linear-gradient(180deg,var(--bg),#f6f3ff 200px);
+  color:#0b1220;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  line-height:1.35;
+}
+
+/* Links */
+a{color:inherit;text-decoration:none;transition:color .25s var(--ease)}
+
+/* ===== Loader ===== */
+#loader{
+  position:fixed;inset:0;
+  background:radial-gradient(circle at 40% 40%,var(--purple) 0%,var(--purple-dark) 100%);
+  display:flex;align-items:center;justify-content:center;
+  z-index:3000;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;
+}
+#loader.active{opacity:1;visibility:visible}
+.loader-spinner{
+  width:72px;height:72px;border:6px solid rgba(255,255,255,.22);
+  border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite;
+  box-shadow:0 8px 30px rgba(0,0,0,.18), inset 0 0 20px rgba(255,255,255,.06);
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Page container */
+.container{max-width:var(--max-width);margin:0 auto}
+
+/* ===== Header ===== */
+header{
+  position:sticky;top:0;
+  z-index:1200;
+  display:flex;align-items:center;gap:18px;
+  padding:12px 6%;
+  background:linear-gradient(115deg,#4c1d95 0%,#6b21a8 45%,#9333ea 100%);
+  color:var(--white);
+  box-shadow:0 6px 28px rgba(76,29,149,.28);
+  backdrop-filter:blur(12px) saturate(160%);
+  border-bottom:1px solid rgba(255,255,255,.12);
+  transition:background .35s,box-shadow .35s,transform .3s;
+  overflow:visible;
+  /* added for fade-in polish (initially hidden, then revealed) */
+  opacity: 0;
+  transform: translateY(-6px);
+}
+header.played-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+header:hover{
+  background:linear-gradient(115deg,#5b21b6 0%,#7e22ce 50%,#a855f7 100%);
+  box-shadow:0 8px 34px rgba(147,51,234,.4);
+  transform:translateY(-1px);
+}
+.logo{
+  display:flex;align-items:center;gap:10px;
+  font-family:'Playfair Display',serif;
+  font-size:1.4rem;font-weight:700;color:#fff;
+  letter-spacing:.3px;text-shadow:0 2px 6px rgba(0,0,0,.25);
+  flex:0 0 auto;transition:transform .3s;
+}
+.logo:hover{transform:scale(1.05)}
+.logo img{height:36px;width:auto;filter:drop-shadow(0 0 6px rgba(255,255,255,.25))}
+
+/* nav wrap */
+.nav-wrap{display:flex;align-items:center;gap:18px;flex:1 1 auto;min-width:0;position:relative}
+
+/* ===== Mobile nav toggle ===== */
+.mobile-toggle{
+  display:none;
+  background:transparent;border:none;color:#fff;
+  font-size:1.15rem;padding:8px 10px;border-radius:10px;cursor:pointer;
+}
+.mobile-toggle:focus{outline:2px dashed rgba(255,255,255,.18)}
+
+/* ===== Search Bar ===== */
+.search-area{
+  flex:0 1 360px;max-width:420px;position:relative;margin-left:80px;
+  transition:all .3s var(--ease);
+}
+.search-input{
+  width:100%;padding:10px 14px 10px 44px;border-radius:24px;border:none;
+  background:rgba(255,255,255,.96);color:#222;font-size:.95rem;
+  box-shadow:0 4px 16px rgba(107,33,168,.08), 0 1px 0 rgba(255,255,255,.6) inset;
+  outline:none;transition:box-shadow .25s,transform .25s;
+}
+.search-input:focus{
+  box-shadow:0 10px 30px rgba(147,51,234,.18);
+  transform:translateY(-2px);
+}
+.search-icon{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  width:18px;height:18px;color:var(--purple-dark);opacity:.95;
+  pointer-events:none;
+}
+
+/* suggestions dropdown */
+.suggestions{
+  display:none;position:absolute;left:0;right:0;top:calc(100% + 10px);
+  background:#fff;color:#111;border-radius:12px;overflow:hidden;
+  box-shadow:0 14px 36px rgba(11,11,18,.12);z-index:9999;padding:6px;
+}
+.suggestion-item{
+  display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;cursor:pointer;
+  transition:background .15s; font-weight:500;font-size:.95rem;
+}
+.suggestion-item img{width:46px;height:46px;object-fit:cover;border-radius:8px}
+.suggestion-item small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+.suggestion-item:hover{background:rgba(107,33,168,.04)}
+
+/* ===== Nav & Dropdown ===== */
+nav{display:flex;align-items:center;gap:20px;margin-left:260px;flex:0 0 auto}
+nav a,nav button{
+  color:var(--white);font-weight:600;font-size:.95rem;background:none;
+  border:none;cursor:pointer;position:relative;padding:6px 0;
+  transition:color .25s;
+}
+nav a::after,nav button::after{
+  content:"";position:absolute;left:0;bottom:-4px;width:0;height:2px;
+  background:#fff;border-radius:2px;transition:width .3s;
+}
+nav a:hover::after,nav button:hover::after{width:100%}
+nav a:hover,nav button:hover{color:#f3e8ff}
+
+.dropdown{position:relative}
+.dropdown-content{
+  display:none;position:absolute;top:110%;left:0;min-width:190px;
+  background:#fff;color:#111;border-radius:12px;padding:6px;
+  box-shadow:0 14px 36px rgba(11,11,18,.14);
+  z-index:9999;overflow:hidden;
+}
+.dropdown-content a{
+  display:block;padding:10px 14px;color:#111;font-weight:500;
+  transition:background .15s,color .15s;border-radius:8px;
+}
+.dropdown-content a:hover{
+  background:rgba(107,33,168,.07);
+  color:var(--purple-dark);
+}
+.dropdown:focus-within .dropdown-content,
+.dropdown:hover .dropdown-content{
+  display:block;animation:fadeIn .25s ease;
+}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}
+}
+
+/* ===== Logout ===== */
+.logout-wrap{display:flex;align-items:center;gap:10px;flex:0 0 auto;margin-left:3px}
+.logout-btn{
+  background:transparent;color:#f5eaff;padding:8px 16px;border-radius:20px;
+  border:none;font-weight:700;cursor:pointer;
+  transition:transform .25s,box-shadow .25s;
+}
+.logout-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 6px 16px rgba(255,255,255,.18);
+}
+.logout-spinner{
+  width:18px;height:18px;border:3px solid rgba(0,0,0,.12);
+  border-top-color:var(--purple-dark);border-radius:50%;
+  display:none;animation:spin .8s linear infinite;
+}
+
+/* ===== Hero ===== */
+.hero{
+  position:relative;height:520px;margin-top:14px;
+  border-bottom-left-radius:40px;border-bottom-right-radius:40px;
+  overflow:hidden;box-shadow:0 14px 40px rgba(11,11,18,.12);
+  background:linear-gradient(180deg, rgba(106,17,203,0.06), rgba(255,255,255,0.02));
+}
+.hero-slide{
+  position:absolute;inset:0;opacity:0;transform:scale(1.06);
+  transition:opacity 1.1s var(--ease),transform 1.4s var(--ease);
+  will-change:opacity,transform;
+}
+.hero-slide.active{opacity:1;transform:scale(1)}
+.hero-slide img{width:100%;height:100%;object-fit:cover;display:block;filter:contrast(.98) saturate(1.02)}
+/* subtle parallax layers (image shifts on scroll) */
+.hero::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.6));
+  z-index:2;pointer-events:none;
+}
+.hero-overlay{
+  position:absolute;left:6%;bottom:15%;z-index:5;color:#fff;max-width:680px;
+  transform:translateY(6px);transition:transform .9s var(--ease);
+  /* initially hidden for fade-in effect */
+  opacity: 0;
+  transform: translateY(8px);
+}
+.hero-overlay.played-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+.hero-kicker{
+  display:inline-block;background:rgba(255,255,255,.08);
+  padding:6px 12px;border-radius:999px;font-weight:600;margin-bottom:12px;
+  backdrop-filter: blur(6px);
+}
+.hero-title{
+  font-family:'Playfair Display',serif;font-size:3.05rem;line-height:1.02;margin-bottom:10px;
+  text-shadow:0 10px 30px rgba(0,0,0,.5);letter-spacing:-0.02em;
+}
+.hero-sub{font-size:1.05rem;color:#f5eaff;margin-bottom:18px;opacity:.95}
+.hero-cta{
+  display:inline-block;background:var(--white);color:var(--purple-dark);
+  padding:12px 26px;border-radius:10px;font-weight:800;
+  box-shadow:0 16px 40px rgba(76,29,149,.08);
+  transition:transform .25s,background .25s,color .25s;
+}
+.hero-cta:hover{
+  transform:translateY(-3px);
+  background:var(--purple);color:#fff;
+  box-shadow:0 20px 54px rgba(107,33,168,.18);
+}
+.hero-dots{
+  position:absolute;left:50%;bottom:22px;transform:translateX(-50%);
+  display:flex;gap:8px;z-index:6;
+}
+.hero-dots span{
+  width:12px;height:12px;border-radius:50%;
+  background:rgba(255,255,255,.65);cursor:pointer;
+  transition:transform .25s,background .25s;
+}
+.hero-dots span.active{
+  background:var(--white);
+  box-shadow:0 0 0 4px rgba(255,255,255,.08);
+  transform:scale(1.15);
+}
+
+/* floating accent */
+.hero-accent{
+  position:absolute;right:-10%;top:8%;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,255,255,.06),transparent 60%);
+  filter:blur(24px);transform:translateZ(0);z-index:3;pointer-events:none;
+}
+
+/* ===== Product Grid ===== */
+.section-title{
+  font-family:'Playfair Display',serif;font-size:1.8rem;
+  color:var(--purple-dark);text-align:center;margin:42px 0 18px;
+}
+.products{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:22px;padding:0 6% 60px;
+}
+.product{
+  background:#fff;border-radius:18px;box-shadow:var(--card-shadow);
+  overflow:hidden;transition:transform .35s var(--ease),box-shadow .35s var(--ease);
+  position:relative;
+  /* start hidden for scroll-reveal */
+  opacity: 0;
+  transform: translateY(20px);
+  will-change: opacity, transform;
+}
+.product.revealed{
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity .6s var(--ease), transform .6s var(--ease);
+}
+.product::after{
+  content:"";position:absolute;inset:auto -40% -40% auto;width:180px;height:180px;
+  background:linear-gradient(180deg,rgba(147,51,234,.06),transparent 60%);
+  transform:rotate(45deg);filter:blur(36px);opacity:0;transition:opacity .35s;
+}
+.product:hover{
+  transform:translateY(-8px);
+  box-shadow:0 18px 48px rgba(107,33,168,.12);
+}
+.product:hover::after{opacity:1}
+.product img{
+  width:100%;height:220px;object-fit:cover;display:block;
+}
+.product-info{padding:14px}
+.product-info h3{font-size:1.05rem;margin-bottom:6px;color:#111}
+.product-info p{color:var(--muted);font-size:.9rem}
+
+/* new small stagger helper (for JS to set delays) */
+.product[data-delay]{
+  transition-delay: var(--delay, 0s);
+}
+
+/* ===== Footer ===== */
+footer{
+  margin-top:36px;background:linear-gradient(90deg,var(--purple),var(--purple-dark));
+  color:#fff;padding:36px 6%;text-align:center;
+  border-top-left-radius:14px;border-top-right-radius:14px;
+  box-shadow:0 -6px 20px rgba(76,29,149,.18);
+}
+
+/* accessibility & small niceties */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* 💬 Floating Customer Care Button */
+  .customer-care-btn{
+    position:fixed;bottom:26px;left:26px;
+    background:linear-gradient(135deg,#9333ea,#a855f7);
+    color:#fff;border:none;border-radius:50%;width:60px;height:60px;
+    font-size:26px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 18px rgba(147,51,234,.35);cursor:pointer;
+    transition:all .25s ease;z-index:9999;
+  }
+  .customer-care-btn:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 10px 28px rgba(147,51,234,.5);}
+
+  /* 💬 Popup Menu */
+  .support-popup{
+    position:fixed;bottom:100px;left:40px;
+    background:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.15);
+    padding:16px;display:none;flex-direction:column;gap:10px;
+    z-index:9999;animation:fadeIn .3s ease;
+  }
+  .support-popup button{
+    background:linear-gradient(135deg,#9333ea,#a855f7);
+    color:#fff;border:none;border-radius:8px;padding:10px 16px;font-weight:600;
+    cursor:pointer;transition:all .25s ease;
+  }
+  .support-popup button:hover{opacity:.9;transform:translateY(-2px);}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* =========================
+   ADDED MOBILE OVERRIDES
+   (only these rules added; nothing else changed)
+   - breakpoint: max-width: 768px
+   - shrinks logo + text, centers search, shows mobile toggle,
+   - converts main nav to stack and slide-down (site-style)
+
+/* end of added mobile CSS */
+</style>
+</head>
+<body>
+<div id="loader" aria-hidden="true"><div class="loader-spinner" role="status" aria-label="Loading"></div></div>
+
+<header>
+  <div class="logo">
+    <img src="shopping-cart.png" alt="Luxify Logo" onerror="this.style.display='none'">
+    <span>Luxify</span>
+  </div>
+
+  <div class="nav-wrap container" style="align-items:center;gap:14px">
+    <!-- mobile toggle preserved but hidden on desktop -->
+    <button id="mobileToggle" class="mobile-toggle" aria-expanded="false" aria-label="Open navigation">☰</button>
+
+    <div class="search-area" aria-haspopup="listbox" aria-owns="suggestions" aria-expanded="false">
+      <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35a7.5 7.5 0 10-1.414 1.414L21 21z"/></svg>
+      <input id="searchInput" class="search-input" type="search" placeholder="Search products..." aria-label="Search products" autocomplete="off" />
+      <div id="suggestions" class="suggestions" role="listbox" aria-label="Search suggestions"></div>
+    </div>
+
+    <nav id="mainNav" role="navigation" aria-label="Main menu">
+      <a href="#">Home</a>
+
+      <div class="dropdown" tabindex="0">
+        <a href="#">Gadgets ▾</a>
+        <div class="dropdown-content" role="menu" aria-hidden="true">
+          <a href="gadgets.html">Apple</a>
+          <a href="gadgets.html">Samsung</a>
+          <a href="gadgets.html">JBL</a>
+          <a href="gadgets.html">Smartwatches</a>
+        </div>
+      </div>
+
+      <div class="dropdown" tabindex="0">
+        <a href="#">Clothes ▾</a>
+        <div class="dropdown-content" role="menu" aria-hidden="true">
+          <a href="clothes.html">Men</a>
+          <a href="clothes.html">Women</a>
+          <a href="clothes.html">Kids</a>
+          <a href="clothes.html">Accessories</a>
+        </div>
+      </div>
+
+      <div class="dropdown" tabindex="0">
+        <a href="#">Powerbanks ▾</a>
+        <div class="dropdown-content" role="menu" aria-hidden="true">
+          <a href="powerbank.html">Anker</a>
+          <a href="powerbank.html">Oraimo</a>
+          <a href="powerbank.html">Baseus</a>
+          <a href="powerbank.html">Others</a>
+        </div>
+      </div>
+
+      <a href="cars.html">Cars</a>
+    </nav>
+
+    <div class="logout-wrap" style="margin-left:auto">
+      <button id="logoutBtn" class="logout-btn" aria-label="Logout">Logout</button>
+      <div id="logoutSpinner" class="logout-spinner" aria-hidden="true"></div>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <!-- preserved hero slides (kept original order and data attributes) -->
+  <div class="hero-slide active" data-title="Premium Deals on Cars" data-sub="🚗 Drive Luxury for Less — Limited-Time Offers" data-link="cars.html">
+    <img src="car.jpeg" alt="Cars" loading="lazy">
+  </div>
+  <div class="hero-slide" data-title="Style That Defines You" data-sub="👗 New Fashion Arrivals — Up to 60% OFF" data-link="clothes.html">
+    <img src="photo.jpeg" alt="Fashion" loading="lazy">
+  </div>
+  <div class="hero-slide" data-title="Experience True Sound" data-sub="🎧 Shop JBL & Apple Audio — Feel the Beat" data-link="gadgets.html">
+    <img src="Headset.jpeg" alt="Audio" loading="lazy">
+  </div>
+
+  <div class="hero-overlay" id="heroOverlay">
+    <span class="hero-kicker" id="heroKicker">Featured</span>
+    <h2 id="hero-title" class="hero-title">Premium Deals on Cars</h2>
+    <p id="hero-sub" class="hero-sub">🚗 Drive Luxury for Less — Limited-Time Offers</p>
+    <a id="hero-cta" class="hero-cta" href="cars.html" role="button">Shop Now</a>
+  </div>
+
+  <div class="hero-accent" aria-hidden="true"></div>
+
+  <div class="hero-dots" role="tablist" aria-label="Hero slides">
+    <span class="active" data-index="0" role="tab" aria-selected="true" tabindex="0"></span>
+    <span data-index="1" role="tab" aria-selected="false" tabindex="0"></span>
+    <span data-index="2" role="tab" aria-selected="false" tabindex="0"></span>
+  </div>
+</section>
+
+<h2 class="section-title">Featured Products</h2>
+<div class="products">
+  <div class="product"><img src="i.jpeg" alt="iPhone" loading="lazy"><div class="product-info"><h3>iPhone 15 Pro Max</h3><p>1 TB • Titanium Finish</p></div></div>
+  <div class="product"><img src="mac.jpeg" alt="MacBook" loading="lazy"><div class="product-info"><h3>MacBook Air M3</h3><p>512 GB • Midnight Blue</p></div></div>
+  <div class="product"><img src="Deal.jpeg" alt="Samsung S23 Ultra" loading="lazy"><div class="product-info"><h3>Samsung S23 Ultra</h3><p>256 GB • Phantom Black</p></div></div>
+  <div class="product"><img src="Relogio.jpeg" alt="Smartwatch" loading="lazy"><div class="product-info"><h3>Smartwatch Series 9</h3><p>Starlight Aluminum Case</p></div></div>
+  <div class="product"><img src="caixa.jpeg" alt="JBL Boombox" loading="lazy"><div class="product-info"><h3>JBL Boombox 3</h3><p>Waterproof • Bluetooth 5.3</p></div></div>
+  <div class="product"><img src="anker.jpeg" alt="Anker Powerbank" loading="lazy"><div class="product-info"><h3>Anker PowerCore</h3><p>20,000 mAh • PD 45 W</p></div></div>
+</div>
+
+<!-- 💬 Floating Customer Care Button -->
+<button id="customerCareBtn" class="customer-care-btn" title="Chat with Luxify Support">💬</button>
+
+<!-- Popup with WhatsApp & Gmail -->
+<div class="support-popup" id="supportPopup">
+  <button onclick="window.open('https://wa.me/2349063709461','_blank')">💬 Chat with Luxify</button>
+  <button onclick="window.open('mailto:favourbrian320@gmail.com')">📧 Mail Me</button>
+</div>
+<footer>
+  © 2025 Luxify Premium Marketplace — All rights reserved.
+</footer>
+
+<script>
+/* ===========================================================
+   JavaScript enhancements
+   - preserves your original logic & IDs
+   - improves hero, mobile nav, search suggestions, a11y
+   =========================================================== */
+
+/* ---------- small helper ---------- */
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+/* ---------- Loader behavior (keeps your #loader) ---------- */
+const loader = $('#loader');
+window.addEventListener('load', () => {
+  // show loader briefly if images are slow; otherwise hide immediately
+  loader.classList.add('active');
+  setTimeout(()=>loader.classList.remove('active'), 450);
+});
+
+/* ---------- Hero Slider (preserved + improved) ---------- */
+const slides = document.querySelectorAll('.hero-slide');
+const dots = document.querySelectorAll('.hero-dots span');
+const title = document.getElementById('hero-title');
+const sub = document.getElementById('hero-sub');
+const cta = document.getElementById('hero-cta');
+const overlay = document.getElementById('heroOverlay');
+let idx = 0;
+let heroTimer = null;
+const SLIDE_DELAY = 3200;
+
+// ensure dataset presence
+function setHero(i){
+  if (!slides[i]) return;
+  slides.forEach((s,n)=> s.classList.toggle('active', n===i));
+  dots.forEach((d,n)=>{
+    d.classList.toggle('active', n===i);
+    d.setAttribute('aria-selected', n===i ? 'true' : 'false');
+    d.tabIndex = 0;
+  });
+  const s = slides[i];
+  title.textContent = s.dataset.title || title.textContent;
+  sub.textContent = s.dataset.sub || sub.textContent;
+  cta.href = s.dataset.link || cta.href;
+
+  // subtle overlay translate for motion feel
+  overlay.style.transform = 'translateY(0)';
+  clearTimeout(overlay._t);
+  overlay._t = setTimeout(()=> overlay.style.transform = 'translateY(6px)', 900);
+}
+dots.forEach(d=>{
+  d.addEventListener('click', ()=> { idx = +d.dataset.index; setHero(idx); resetHeroInterval(); });
+  d.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { idx = +d.dataset.index; setHero(idx); resetHeroInterval(); }});
+});
+function nextHero(){
+  idx = (idx + 1) % slides.length;
+  setHero(idx);
+}
+function resetHeroInterval(){
+  if (heroTimer) clearInterval(heroTimer);
+  heroTimer = setInterval(nextHero, SLIDE_DELAY);
+}
+setHero(idx);
+resetHeroInterval();
+
+/* pause slider when user hovers hero (improves UX) */
+$('.hero').addEventListener('mouseenter', ()=> { if (heroTimer) clearInterval(heroTimer); });
+$('.hero').addEventListener('mouseleave', resetHeroInterval);
+
+/* modest parallax on scroll for hero images */
+window.addEventListener('scroll', () => {
+  const hero = document.querySelector('.hero');
+  if (!hero) return;
+  const rect = hero.getBoundingClientRect();
+  const inView = rect.top < window.innerHeight && rect.bottom > 0;
+  if (inView) {
+    const pct = Math.min(1, Math.max(0, 1 - (rect.top / window.innerHeight)));
+    slides.forEach(s => {
+      s.style.transform = s.classList.contains('active') ? `scale(1) translateY(${pct * -8}px)` : '';
+    });
+  }
+});
+
+/* ---------- Logout Spinner (preserved behavior) ---------- */
+const btn = document.getElementById('logoutBtn');
+const spin = document.getElementById('logoutSpinner');
+btn.addEventListener('click', () => {
+  btn.style.display = 'none';
+  spin.style.display = 'inline-block';
+  // keep original redirect URL and timing (preserved)
+  setTimeout(()=>{ window.location.href = 'front.html'; }, 1800);
+});
+
+/* ---------- Mobile nav toggle (new) ---------- */
+const mobileToggle = document.getElementById('mobileToggle');
+const mainNav = document.getElementById('mainNav');
+mobileToggle.addEventListener('click', () => {
+  const isOpen = mainNav.classList.toggle('open');
+  mobileToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+});
+
+/* Close mobile nav when clicking outside */
+document.addEventListener('click', (e) => {
+  if (!mainNav.contains(e.target) && !mobileToggle.contains(e.target)) {
+    mainNav.classList.remove('open');
+    mobileToggle.setAttribute('aria-expanded', 'false');
+  }
+});
+
+/* ---------- Keyboard accessibility for dropdowns (small improvement) ---------- */
+$$('.dropdown').forEach(dd => {
+  dd.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      const menu = dd.querySelector('.dropdown-content');
+      const first = menu && menu.querySelector('a');
+      if (first) { first.focus(); e.preventDefault(); }
+    }
+  });
+});
+
+/* ---------- Live search suggestions (keeps your search input id) ----------
+   - lightweight client-side suggestions based on product names present on page
+   - non-blocking, simple fuzzy match
+*/
+const searchInput = document.getElementById('searchInput');
+const suggestionsBox = document.getElementById('suggestions');
+
+// gather product data from the current DOM (keeps everything you wrote)
+const products = Array.from(document.querySelectorAll('.product')).map(p=>{
+  const img = p.querySelector('img') ? p.querySelector('img').getAttribute('src') : '';
+  const title = p.querySelector('h3') ? p.querySelector('h3').textContent.trim() : '';
+  const desc = p.querySelector('p') ? p.querySelector('p').textContent.trim() : '';
+  return { img, title, desc };
+});
+
+// simple fuzzy match: returns up to 6 matches
+function suggest(query){
+  if (!query || query.length < 1) return [];
+  const q = query.toLowerCase();
+  const scored = products.map(p=>{
+    const t = p.title.toLowerCase();
+    const d = p.desc.toLowerCase();
+    let score = 0;
+    if (t.startsWith(q)) score += 10;
+    if (t.includes(q)) score += 6;
+    if (d.includes(q)) score += 3;
+    // short boost for exact match
+    if (t === q) score += 20;
+    return {p,score};
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  return scored.slice(0,6).map(s=>s.p);
+}
+
+function renderSuggestions(items){
+  suggestionsBox.innerHTML = '';
+  if (!items.length) { suggestionsBox.style.display = 'none'; searchInput.setAttribute('aria-expanded','false'); return; }
+  items.forEach(it=>{
+    const el = document.createElement('div');
+    el.className = 'suggestion-item';
+    el.setAttribute('role','option');
+    el.tabIndex = 0;
+    el.innerHTML = `
+      <img src="${it.img}" alt="${it.title}" loading="lazy">
+      <div>
+        <div style="font-weight:700">${it.title}</div>
+        <small>${it.desc}</small>
+      </div>`;
+    el.addEventListener('click', ()=> {
+      // navigate to a logical page — default preserved: goto gadgets if product in gadgets, otherwise fallback to gadgets.html
+      // As we don't have per-product pages in this template, route to gadgets to keep behavior predictable
+      window.location.href = 'gadgets.html';
+    });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.click(); });
+    suggestionsBox.appendChild(el);
+  });
+  suggestionsBox.style.display = 'block';
+  searchInput.setAttribute('aria-expanded','true');
+}
+
+/* debounce helper */
+function debounce(fn, wait=180){
+  let t;
+  return function(...args){ clearTimeout(t); t=setTimeout(()=>fn.apply(this,args), wait); }
+}
+
+const onType = debounce(function(e){
+  const q = e.target.value.trim();
+  const items = suggest(q);
+  renderSuggestions(items);
+}, 160);
+
+searchInput.addEventListener('input', onType);
+
+// close suggestions on blur (tiny delay so click can register)
+searchInput.addEventListener('blur', ()=> setTimeout(()=>{ suggestionsBox.style.display='none'; searchInput.setAttribute('aria-expanded','false'); }, 160));
+
+/* ---------- Lazy image fallback: if an image fails, hide it but keep layout intact ---------- */
+$$('img').forEach(img => {
+  img.addEventListener('error', ()=>{ img.style.opacity = '.0'; img.style.transform='scale(.98)'; });
+});
+
+/* ---------- small perf: defer non-essential things by executing after initial paint ---------- */
+requestAnimationFrame(() => {
+  // warm up fonts, small animations
+  document.documentElement.style.setProperty('--warm', '1');
+});
+
+/* =======================
+   Refurbish additions
+   - fade-in on-scroll for .product cards (staggered)
+   - hero-overlay and header fade-in on initial load
+   - keeps all original code intact above
+   ======================= */
+
+/* Helper: IntersectionObserver-based reveal for better perf */
+(function(){
+  // Fade in header and hero overlay on first paint (subtle)
+  function revealHeaderAndHero() {
+    const hdr = document.querySelector('header');
+    const ho = document.querySelector('.hero-overlay');
+    if (hdr) hdr.classList.add('played-in');
+    if (ho) ho.classList.add('played-in');
+  }
+
+  // Staggered reveal for .product cards
+  const products = Array.from(document.querySelectorAll('.product'));
+  if ('IntersectionObserver' in window && products.length) {
+    const io = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          // compute stagger index based on position in DOM to create cascading effect
+          const index = products.indexOf(el);
+          const delay = Math.min(0.45, index * 0.08); // max 450ms
+          // set CSS variable for optional use and apply class after delay
+          el.style.setProperty('--delay', `${delay}s`);
+          setTimeout(() => {
+            el.classList.add('revealed');
+          }, delay * 1000);
+          obs.unobserve(el);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    // observe each product
+    products.forEach(p => io.observe(p));
+  } else {
+    // fallback: reveal all with small stagger if IntersectionObserver isn't available
+    products.forEach((p, i) => {
+      setTimeout(() => p.classList.add('revealed'), i * 90);
+    });
+  }
+
+  // reveal header & hero overlay after a tiny delay to let fonts settle
+  window.addEventListener('load', () => {
+    setTimeout(revealHeaderAndHero, 180);
+  });
+
+  // also reveal immediately on DOMContentLoaded for snappier feel on local loads
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(revealHeaderAndHero, 90);
+  });
+
+  /* Make search suggestions reveal consistent: if product reflows (rare), ensure observer picks them up */
+  // (No mutation observer required here — products are static in this template.)
+})();
+
+// 💬 Popup Toggle
+const careBtn=document.getElementById('customerCareBtn');
+const popup=document.getElementById('supportPopup');
+careBtn.addEventListener('click',()=>{
+  popup.style.display=popup.style.display==='flex'?'none':'flex';
+});
+window.addEventListener('click',e=>{
+  if(!popup.contains(e.target)&&!careBtn.contains(e.target)){
+    popup.style.display='none';
+  }
+});
+
+</script>
+</body>
+</html>

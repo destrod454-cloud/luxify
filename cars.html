@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luxify - Cars Collection</title>
+<style>
+  /* Reset + Base */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 25px;
+    background: linear-gradient(90deg, #5b21b6, #6d28d9);
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .logo {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    flex: 1;
+    min-width: 100px;
+  }
+
+  .search-container { flex: 2; text-align: center; }
+  .search-container input {
+    width: 80%;
+    max-width: 400px;
+    padding: 7px 16px;
+    font-size: 0.9rem;
+    border: 2px solid #d8b4fe;
+    border-radius: 25px;
+    outline: none;
+    transition: 0.3s;
+  }
+  .search-container input:focus {
+    border-color: #7c3aed;
+    box-shadow: 0 0 6px rgba(124,58,237,0.3);
+  }
+
+  /* Navigation Bar */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 1;
+    gap: 12px;
+    white-space: nowrap;
+    overflow-x: visible;
+  }
+
+  nav a {
+    color: #fff;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: 0.2s;
+    padding: 8px 12px;
+    flex-shrink: 0;
+  }
+  nav a:hover {
+    text-decoration: underline;
+    opacity: 0.9;
+  }
+
+  /* Dropdown */
+  .dropdown { position: relative; display: inline-block; flex-shrink: 0; }
+  .dropbtn {
+    color: #fff;
+    text-decoration: none;
+    font-weight: 500;
+    padding: 8px 12px;
+    transition: 0.2s;
+    white-space: nowrap;
+  }
+  .dropbtn:hover { text-decoration: underline; }
+
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    background: #fff;
+    min-width: 180px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    border-radius: 10px;
+    overflow: hidden;
+    z-index: 9999;
+    top: 120%;
+    left: 0;
+    animation: fadeIn 0.2s ease-in-out;
+  }
+
+  .dropdown-content a {
+    color: #5b21b6;
+    padding: 10px 16px;
+    display: block;
+    text-decoration: none;
+    font-weight: 500;
+    transition: 0.2s;
+  }
+  .dropdown-content a:hover {
+    background: linear-gradient(90deg, #5b21b6, #6d28d9);
+    color: #fff;
+  }
+  .dropdown:hover .dropdown-content { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Banner */
+  .banner {
+    background: linear-gradient(90deg, #5b21b6, #6d28d9);
+    padding: 50px 20px 35px;
+    text-align: center;
+    color: #ffffff;
+  }
+  .banner h1 { font-size: 2.4rem; margin-bottom: 8px; font-weight: 700; }
+  .banner p { font-size: 1.05rem; color: #fbfafc; }
+
+  /* Product Grid */
+  .products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+    padding: 50px 30px;
+    transition: 0.3s;
+  }
+
+  .product-card {
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    transition: transform 0.25s, box-shadow 0.25s;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  }
+
+  .product-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+  }
+  .product-card h4 {
+    margin: 12px 0 5px;
+    color: #5b21b6;
+    font-weight: 600;
+  }
+  .product-card p {
+    margin: 0 0 12px;
+    font-weight: bold;
+    color: #1e293b;
+  }
+  .product-card button {
+    margin-bottom: 15px;
+    padding: 10px 22px;
+    background: #5b21b6;
+    color: #fff;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.3s;
+  }
+  .product-card button:hover { background: #3b0766; }
+
+  /* Fade Up Animation */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Footer */
+  footer {
+    background: #5b21b6;
+    color: #fff;
+    text-align: center;
+    padding: 25px;
+    font-size: 0.95rem;
+  }
+
+  /* Responsive */
+@media (max-width: 992px) {
+
+  /* Header Layout */
+  header {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .logo {
+    text-align: center;
+    font-size: 1.5rem;
+  }
+
+  /* Search bar centered below logo */
+  .search-container {
+    order: 2;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .search-container input {
+    width: 90%;
+    font-size: 1rem;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: none;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    backdrop-filter: blur(8px);
+    outline: none;
+  }
+
+  /* Navigation */
+  nav {
+    order: 3;
+    justify-content: center;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  nav a {
+    color: #fff;
+    font-size: 0.95rem;
+    padding: 8px 14px;
+    border-radius: 8px;
+    transition: background 0.3s ease;
+  }
+
+  nav a:hover {
+    background: rgba(255,255,255,0.15);
+  }
+
+  /* Dropdown Menu Fix for Mobile */
+  .dropdown-content {
+    position: relative;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(91,33,182,0.95);
+    box-shadow: none;
+    border-radius: 8px;
+    margin-top: 5px;
+    display: none;
+  }
+
+  .dropdown.active .dropdown-content {
+    display: block;
+  }
+
+  .dropdown-content a {
+    display: block;
+    color: #fff;
+    padding: 10px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .dropdown-content a:hover {
+    background: rgba(125,55,219,0.8);
+  }
+}
+
+@media (max-width: 600px) {
+
+  /* Header + Logo */
+  header {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .logo {
+    font-size: 1.2rem;
+    text-align: center;
+  }
+
+  /* Search Bar Shrink */
+  .search-container input {
+    width: 80%;
+    font-size: 0.85rem;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: #fff;
+    backdrop-filter: blur(8px);
+  }
+
+  /* Compact Navigation */
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  nav a {
+    font-size: 0.85rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: #fff;
+    background: rgba(255,255,255,0.05);
+  }
+
+  /* Dropdown for mobile stacked view */
+  .dropdown-content {
+    width: 100%;
+    position: relative;
+    display: none;
+    background: rgba(91,33,182,0.95);
+  }
+
+  .dropdown.active .dropdown-content {
+    display: block;
+  }
+
+  .dropdown-content a {
+    color: #fff;
+    padding: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">LUXiFY</div>
+
+  <div class="search-container">
+    <input type="text" id="searchInput" placeholder="Search cars by name..." onkeyup="searchCars()">
+  </div>
+
+  <nav>
+    <a href="homepage.html">Home</a>
+
+    <div class="dropdown">
+      <a href="#" class="dropbtn">Gadgets ▾</a>
+      <div class="dropdown-content">
+        <a href="gadgets.html">Phones</a>
+        <a href="gadgets.html">Laptops</a>
+        <a href="gadgets.html">Headphones</a>
+        <a href="gadgets.html">Smartwatches</a>
+      </div>
+    </div>
+
+    <div class="dropdown">
+      <a href="#" class="dropbtn">Clothes ▾</a>
+      <div class="dropdown-content">
+        <a href="clothes.html">Men</a>
+        <a href="clothes.html">Women</a>
+        <a href="clothes.html">Kids</a>
+        <a href="clothes.html">Collections</a>
+      </div>
+    </div>
+
+    <div class="dropdown">
+      <a href="#" class="dropbtn">Cars ▾</a>
+      <div class="dropdown-content">
+        <a href="cars.html">Lexus</a>
+        <a href="cars.html">Mercedes</a>
+        <a href="cars.html">Toyota</a>
+        <a href="cars.html">Sport</a>
+      </div>
+    </div>
+
+    <div class="dropdown">
+      <a href="#" class="dropbtn">Powerbanks ▾</a>
+      <div class="dropdown-content">
+        <a href="powerbank.html">Oraimo</a>
+        <a href="powerbank.html">iTEL</a>
+        <a href="powerbank.html">Fast-Charging</a>
+        <a href="powerbank.html">Powerbank-slim</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<section class="banner">
+  <h1>Cars Collection</h1>
+  <p>Ride with Style...</p>
+</section>
+
+<section class="products" id="productList">
+  <div class="product-card">
+    <img src="IMG-20251013-WA0092.jpg" alt="Lexus GS350 Sport">
+    <h4>Lexus GS350 Sport</h4>
+    <p>N24,999,999</p>
+    <button>Add to Cart</button>
+  </div>
+  <div class="product-card">
+    <img src="IMG-20251012-WA0002.jpg" alt="Lexus ES350 Sport">
+    <h4>Lexus ES350 Sport</h4>
+    <p>N14,999,999</p>
+    <button>Add to Cart</button>
+  </div>
+  <div class="product-card">
+    <img src="IMG-20251012-WA0000.jpg" alt="Toyota Camry XLE">
+    <h4>Toyota Camry XLE</h4>
+    <p>N27,999,999</p>
+    <button>Add to Cart</button>
+  </div>
+</section>
+
+<footer>
+  &copy; 2025 Luxify. All Rights Reserved.
+</footer>
+
+<script>
+  // Mobile dropdown toggle
+  document.querySelectorAll('.dropbtn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      if (window.innerWidth <= 992) {
+        e.preventDefault();
+        const dropdown = btn.parentElement;
+        dropdown.classList.toggle('active');
+      }
+    });
+  });
+
+  // Search functionality
+  function searchCars() {
+    const input = document.getElementById("searchInput").value.toLowerCase();
+    const products = document.querySelectorAll(".product-card");
+    products.forEach(card => {
+      const name = card.querySelector("h4").textContent.toLowerCase();
+      card.style.display = name.includes(input) ? "block" : "none";
+    });
+  }
+
+  // Infinite scroll load
+  const productList = document.getElementById("productList");
+  const moreCars = [
+    { img: "Lexus.jpeg", name: "Lexus RX350", price: "N22,999,999" },
+    { img: "Highlander.jpeg", name: "Toyota Highlander", price: "N18,499,999" },
+    { img: "2026 Lexus NX—Luxury Crossover _ Lexus_com.jpeg", name: "Lexus NX200t", price: "N16,899,999" },
+    { img: "Corolla 2010 S.jpeg", name: "Toyota Corolla SE", price: "N9,999,999" },
+    { img: "Lexus (Car).jpeg", name: "Lexus IS250", price: "N12,499,999" },
+    { img: "4747a920-f761-4434-b6e1-8a5c439bbf0a.jpeg", name: "Toyota RAV4", price: "N13,999,999" }
+  ];
+
+  let loadIndex = 0;
+  const itemsPerLoad = 3;
+  let loading = false;
+
+  function loadMoreCars() {
+    if (loading) return;
+    loading = true;
+
+    const nextBatch = [];
+    for (let i = 0; i < itemsPerLoad; i++) {
+      nextBatch.push(moreCars[(loadIndex + i) % moreCars.length]);
+    }
+
+    nextBatch.forEach(car => {
+      const card = document.createElement("div");
+      card.className = "product-card";
+      card.style.animationDelay = `${Math.random() * 0.3}s`;
+      card.innerHTML = `
+        <img src="${car.img}" alt="${car.name}">
+        <h4>${car.name}</h4>
+        <p>${car.price}</p>
+        <button>Add to Cart</button>
+      `;
+      productList.appendChild(card);
+    });
+
+    loadIndex = (loadIndex + itemsPerLoad) % moreCars.length;
+    loading = false;
+  }
+
+  window.addEventListener("scroll", () => {
+    if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 100) {
+      loadMoreCars();
+    }
+  });
+</script>
+</body>
+</html>
